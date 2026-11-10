@@ -2,7 +2,7 @@
 import { montarPlanta } from "./planta.js?v=1793672204";
 import { montarManos } from "./manos.js?v=1793460039";
 // import { montarTrama } from "./trama.js?v=1793458386";
-import { montarChat } from "./chat.js?v=1793458818";
+import { montarChat } from "./chat.js?v=1794273051";
 import { montarFlujo } from "./flujo.js?v=1793370069";
 import { montar as montarPoder } from "./poderes.js?v=1793368873";
 const $ = (s, r = document) => r.querySelector(s);
