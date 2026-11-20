@@ -34,7 +34,7 @@ ASSETS = {
     "img/marca/lumina-blanco.svg": PROY / "lumina-onepage/recursos/marcas/lumina-logo-blanco.svg",
     "img/marca/lumina-iso.svg": PROY / "lumina-onepage/recursos/marcas/lumina-isotipo.svg",
     "img/marca/medula.svg": REPO / "recursos/feria/medula-completo.svg",
-    "img/marca/medula-iso.svg": PROY / "web-medula/recursos/favicon.svg",
+    "img/marca/medula-iso.svg": PROY / "web-medula/recursos/marca/medula-simbolo.svg",
     "video/heroe.mp4": REPO / "recursos/video/fabrica/bucle.mp4",
     "video/heroe.jpg": REPO / "recursos/video/fabrica/bucle.jpg",
     "video/heroe-vertical.mp4": REPO / "recursos/video/fabrica/bucle-vertical.mp4",
