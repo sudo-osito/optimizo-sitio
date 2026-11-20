@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://optimizo.ai/sitemap.xml
