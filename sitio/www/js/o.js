@@ -76,6 +76,37 @@
     if (q) $$('input[name="interes"]', f).forEach((c) => { if (c.value.toLowerCase() === q.toLowerCase()) c.checked = true; });
   }
 
+  // «Lo que hacemos»: la frase se enciende palabra a palabra con el scroll (atada al scroll, nada avanza solo)
+  $$("[data-encender]").forEach((h) => {
+    const txt = h.textContent.trim();
+    h.setAttribute("aria-label", txt);
+    h.innerHTML = txt.split(/\s+/).map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(" ");
+    const ws = $$(".w", h);
+    if (quieto) { ws.forEach((w) => w.classList.add("on")); return; }
+    let raf = 0;
+    const pinta = () => { raf = 0; const r = h.getBoundingClientRect(), a = innerHeight * .9, b = innerHeight * .4;
+      const k = Math.min(1, Math.max(0, (a - r.top) / (a - b))), n = Math.round(k * ws.length);
+      ws.forEach((w, i) => w.classList.toggle("on", i < n)); };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(pinta); }, { passive: true });
+    pinta();
+  });
+
+  // Soluciones: paneles que se abren al pasar el mouse o con el teclado
+  $$("[data-paneles]").forEach((l) => {
+    const ps = $$(".pn", l);
+    const abrir = (p) => ps.forEach((x) => x.classList.toggle("abierto", x === p));
+    ps.forEach((p) => { p.addEventListener("mouseenter", () => abrir(p)); p.addEventListener("focusin", () => abrir(p)); });
+  });
+
+  // Cómo trabajamos: la ruta se llena con el scroll
+  $$("[data-ruta]").forEach((r) => {
+    let raf = 0;
+    const pinta = () => { raf = 0; const b = r.getBoundingClientRect(), a = innerHeight * .85, z = innerHeight * .35;
+      r.style.setProperty("--p", quieto ? 1 : Math.min(1, Math.max(0, (a - b.top) / (a - z + b.height * .4)))); };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(pinta); }, { passive: true });
+    pinta();
+  });
+
   // Blog: filtro por tema (sin JS se ven todos)
   const fil = $$(".filtros .chip");
   fil.forEach((b) => b.addEventListener("click", () => {

@@ -120,7 +120,7 @@ def teaser(c, sol=None, n=3, nube=False):
         return ""
     cards = "".join(tarjeta(c, a, i=i) for i, a in enumerate(arts))
     return f'''<section class="sec{" sec--nube" if nube else ""}" aria-labelledby="h-blog"><div class="wrap">
-  {c.cab("Blog", 'Guías para llevar la IA <span class="gris">a tu operación.</span>', "", f'<a class="enlace" href="/blog/" style="margin-top:4px">Ver todos los artículos {c.FLECHA}</a>', id_="h-blog")}
+  {c.cabc("Blog", "Guías para llevar la IA a tu operación.", "", f'<a class="btn btn--borde" href="/blog/">Ver todos los artículos</a>', id_="h-blog") if hasattr(c, "cabc") else ""}
   <div class="posts">{cards}</div>
 </div></section>'''
 
