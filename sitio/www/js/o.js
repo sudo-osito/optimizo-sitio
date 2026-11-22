@@ -62,6 +62,7 @@
         `Nombre: ${d.get("nombre")}`,
         `Empresa: ${d.get("empresa")}`,
         d.get("cargo") ? `Cargo: ${d.get("cargo")}` : "",
+        d.get("equipo") ? `Equipo comercial: ${d.get("equipo")}` : "",
         `Correo: ${d.get("correo")}`,
         d.get("telefono") ? `Teléfono: ${d.get("telefono")}` : "",
         int.length ? `Me interesa: ${int.join(", ")}` : "",
@@ -74,6 +75,14 @@
     const q = new URLSearchParams(location.search).get("interes");
     if (q) $$('input[name="interes"]', f).forEach((c) => { if (c.value.toLowerCase() === q.toLowerCase()) c.checked = true; });
   }
+
+  // Blog: filtro por tema (sin JS se ven todos)
+  const fil = $$(".filtros .chip");
+  fil.forEach((b) => b.addEventListener("click", () => {
+    fil.forEach((x) => x.classList.toggle("activo", x === b));
+    const k = b.dataset.filtro;
+    $$("#posts .post").forEach((p) => { p.hidden = !!k && p.dataset.cat !== k; if (!p.hidden) p.classList.add("visto"); });
+  }));
 
   const y = $("#anio"); if (y) y.textContent = new Date().getFullYear();
 })();

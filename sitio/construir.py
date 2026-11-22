@@ -7,7 +7,7 @@ Uso:  python3 sitio/construir.py      (después: python3 sitio/servir.py → htt
 Regla: todo texto sale de la narrativa aprobada de Optimizo (v6 publicada en optimizo.ai) o de los sitios
 de cada solución (Kaizen, lumina.optimizo.ai, getmedula.ai). Nada inventado.
 """
-import html, json, pathlib, shutil
+import html, json, pathlib, shutil, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 WWW = RAIZ / "www"
@@ -15,9 +15,8 @@ REPO = RAIZ.parent
 PROY = REPO.parent
 DOMINIO = "https://optimizo.ai"
 WA = "56957080410"  # WhatsApp de Optimizo (el mismo del sitio de Lumina)
-V = "20nov3"        # versión de CSS/JS para que Firefox no muestre copias viejas
+V = "22nov1"        # versión de CSS/JS para que Firefox no muestre copias viejas
 
-URL_KAIZEN = "https://kaizen-arm.contacto-e95.workers.dev/"
 URL_LUMINA = "https://lumina.optimizo.ai/"
 URL_MEDULA = "https://getmedula.ai/"
 
@@ -60,6 +59,15 @@ for n, f in LOGOS.items():
     ASSETS[f"img/logos/{pathlib.Path(f).name}"] = REPO / "recursos" / f
 logo = lambda n: "/img/logos/" + pathlib.Path(LOGOS[n]).name
 
+# Clientes: los mismos del sitio de nuestros socios (Max, 22-nov: «ponerlos como clientes con los que hemos trabajado»)
+CLIENTES = [("Mercado Libre", "Logo_07", 671), ("Falabella", "Logo_04", 512), ("Nestlé", "Logo_10", 325), ("Maersk", "Logo_13", 754),
+            ("Coca-Cola", "Logo_14", 534), ("Abastible", "Logo03", 780), ("Carozzi", "Logo_08", 863), ("Tresmontes Lucchetti", "Logo_09", 667),
+            ("Agrosuper", "Logo_06", 295), ("Garcés Fruit", "Logo02", 384), ("CCU", "Logo_12", 478), ("Grupo Bimbo", "Logo_b", 399),
+            ("Puma", "Logo_11", 370), ("Soprole", "logo_A", 944), ("Adidas", "Logo_05", 289)]
+for _n, _f, _w in CLIENTES:
+    ASSETS[f"img/clientes/g/{_f}.webp"] = PROY / f"neisstech-web/sitio/img/clientes/gris2/{_f}.webp"
+    ASSETS[f"img/clientes/c/{_f}.webp"] = PROY / f"neisstech-web/sitio/img/clientes/color2/{_f}.webp"
+
 
 def copiar_assets():
     for dst, src in ASSETS.items():
@@ -91,25 +99,36 @@ SERVICIOS = [
     ("software", "Desarrollo de software inteligente"),
     ("automatizacion", "Automatización de procesos"),
 ]
+# Lo que hacemos es armar sistemas (Max, 22-nov). Medula es el único producto que se activa solo;
+# el resto parte con ingeniería nuestra (Discovery → diseño → implementación → medición).
+TIPO = {"kaizen": "Sistema", "lumina": "Sistema", "medula": "Producto", "agentes": "Sistema"}
+AGENTES_IA = ("agentes", "Agentes de IA", "/img/marca/optimizo-iso.svg", "Flujos de agentes para cada área de tu empresa", "/soluciones/agentes-de-ia/")
 
 
 def cabecera(actual):
-    prods = "".join(f'<a class="mega-p" href="{u}"><span class="ico"><img src="{iso}" alt="" width="26" height="26"></span><span><b>{n}</b><span>{f}</span></span></a>' for k, n, lg, iso, f, u in SOLUCIONES)
+    mp = lambda n, iso, f, u: f'<a class="mega-p" href="{u}"><span class="ico"><img src="{iso}" alt="" width="26" height="26"></span><span><b>{n}</b><span>{f}</span></span></a>'
+    sis = [s for s in SOLUCIONES if s[0] != "medula"]
+    med = [s for s in SOLUCIONES if s[0] == "medula"]
+    prods = (f'<div class="mega-g"><span class="chico">Sistemas que diseñamos contigo</span>' + "".join(mp(n, iso, f, u) for k, n, lg, iso, f, u in sis)
+             + mp(AGENTES_IA[1], AGENTES_IA[2], AGENTES_IA[3], AGENTES_IA[4]) + '</div>'
+             + f'<div class="mega-g"><span class="chico">Producto · lo activas tú</span>' + "".join(mp(n, iso, f, u) for k, n, lg, iso, f, u in med)
+             + f'<p class="mega-nota">Creas tu cuenta y lo configuras tú, en minutos. Si tu empresa necesita algo más complejo, sumamos ingeniería.</p><a class="mega-gratis" href="{URL_MEDULA}" rel="noopener">Empieza gratis en getmedula.ai {DIAG}</a></div>')
     servs = "".join(f'<a href="/servicios/#{k}">{n}</a>' for k, n in SERVICIOS)
     cur = lambda p: ' aria-current="page"' if actual == p else ""
-    mprods = "".join(f'<a href="{u}"><img src="{iso}" alt="" width="22" height="22">{n}</a>' for k, n, lg, iso, f, u in SOLUCIONES)
+    mprods = "".join(f'<a href="{u}"><img src="{iso}" alt="" width="22" height="22">{n}</a>' for k, n, lg, iso, f, u in SOLUCIONES) + f'<a href="{AGENTES_IA[4]}"><img src="{AGENTES_IA[2]}" alt="" width="22" height="22">Agentes de IA</a>'
     return f'''<a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="hdr" id="hdr">
   <div class="wrap hdr-in">
     <a class="hdr-logo" href="/" aria-label="Optimizo, inicio"><img class="l-oscuro" src="/img/marca/optimizo.svg" alt="Optimizo" width="96" height="30"><img class="l-claro" src="/img/marca/optimizo-claro.svg" alt="" width="97" height="30"></a>
     <nav class="hdr-nav" aria-label="Principal">
       <div class="hdr-dd"><a href="/soluciones/" aria-haspopup="true"{cur("soluciones")}>Soluciones<svg class="dd-ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></a>
-        <div class="mega"><div class="mega-in"><div class="mega-prods">{prods}</div>
+        <div class="mega"><div class="mega-in">{prods}
           <div class="mega-otros"><span class="chico">A la medida</span>{servs}<a class="enlace" href="/soluciones/">Ver todas las soluciones {FLECHA}</a></div></div></div>
       </div>
       <a href="/servicios/"{cur("servicios")}>Servicios</a>
       <a href="/como-trabajamos/"{cur("como")}>Cómo trabajamos</a>
       <a href="/nosotros/"{cur("nosotros")}>Nosotros</a>
+      <a href="/blog/"{cur("blog")}>Blog</a>
       <a href="/contacto/"{cur("contacto")}>Contacto</a>
     </nav>
     <a class="btn btn--tinta btn--chico hdr-cta" href="{DISC}">Agenda tu Discovery</a>
@@ -118,13 +137,13 @@ def cabecera(actual):
 </header>
 <div class="menu" id="menu" hidden>
   <div class="menu-top"><img src="/img/marca/optimizo.svg" alt="Optimizo" width="90" height="28"><button class="menu-x" id="menu-cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav aria-label="Menú"><a href="/soluciones/">Soluciones</a><div class="menu-sol">{mprods}</div><a href="/servicios/">Servicios</a><a href="/como-trabajamos/">Cómo trabajamos</a><a href="/nosotros/">Nosotros</a><a href="/contacto/">Contacto</a></nav>
+  <nav aria-label="Menú"><a href="/soluciones/">Soluciones</a><div class="menu-sol">{mprods}</div><a href="/servicios/">Servicios</a><a href="/como-trabajamos/">Cómo trabajamos</a><a href="/nosotros/">Nosotros</a><a href="/blog/">Blog</a><a href="/contacto/">Contacto</a></nav>
   <a class="btn btn--tinta" href="{DISC}">Agenda tu Discovery</a>
 </div>'''
 
 
 def pie():
-    sols = "".join(f'<li><a href="{u}">{n}</a></li>' for k, n, lg, iso, f, u in SOLUCIONES)
+    sols = "".join(f'<li><a href="{u}">{n}</a></li>' for k, n, lg, iso, f, u in SOLUCIONES) + f'<li><a href="{AGENTES_IA[4]}">Agentes de IA</a></li>'
     servs = "".join(f'<li><a href="/servicios/#{k}">{n}</a></li>' for k, n in SERVICIOS)
     return f'''<footer class="pie">
   <div class="wrap">
@@ -132,7 +151,7 @@ def pie():
       <div class="pie-marca"><img src="/img/marca/optimizo-claro.svg" alt="Optimizo" width="103" height="32"><p>Diseñamos superpoderes para tu empresa.</p><a class="btn btn--blanco btn--chico" href="{DISC}">Agenda tu Discovery{FLECHA}</a></div>
       <div><h4>Soluciones</h4><ul>{sols}<li><a href="/soluciones/">Todas las soluciones</a></li></ul></div>
       <div><h4>Servicios</h4><ul>{servs}</ul></div>
-      <div><h4>Optimizo</h4><ul><li><a href="/nosotros/">Nosotros</a></li><li><a href="/como-trabajamos/">Cómo trabajamos</a></li><li><a href="/#preguntas">Preguntas</a></li></ul></div>
+      <div><h4>Optimizo</h4><ul><li><a href="/nosotros/">Nosotros</a></li><li><a href="/como-trabajamos/">Cómo trabajamos</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#preguntas">Preguntas</a></li></ul></div>
       <div><h4>Contacto</h4><ul><li><a href="/contacto/">Agenda tu Discovery</a></li><li><a href="https://wa.me/{WA}" rel="noopener">WhatsApp +56 9 5708 0410</a></li><li><a href="{URL_LUMINA}" rel="noopener">lumina.optimizo.ai</a></li><li><a href="{URL_MEDULA}" rel="noopener">getmedula.ai</a></li></ul></div>
     </div>
     <div class="pie-bajo"><span>© <span id="anio">2026</span> Optimizo. Hecho en Santiago de Chile.</span><span>Inteligencia artificial, software y automatización para empresas.</span></div>
@@ -140,7 +159,7 @@ def pie():
 </footer>'''
 
 
-def pagina(ruta, titulo, desc, cuerpo, actual="", claro=False, ld=None):
+def pagina(ruta, titulo, desc, cuerpo, actual="", claro=False, ld=None, og_img="/video/heroe.jpg", og_tipo="website"):
     url = DOMINIO + ruta
     lds = [{"@context": "https://schema.org", "@type": "Organization", "name": "Optimizo", "url": DOMINIO, "logo": DOMINIO + "/img/marca/optimizo.svg",
             "description": "Inteligencia artificial, software y automatización que optimizan los procesos de las empresas.", "areaServed": "CL",
@@ -155,7 +174,7 @@ def pagina(ruta, titulo, desc, cuerpo, actual="", claro=False, ld=None):
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Optimizo"><meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMINIO}/video/heroe.jpg"><meta property="og:locale" content="es_CL">
+<meta property="og:type" content="{og_tipo}"><meta property="og:site_name" content="Optimizo"><meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOMINIO}{og_img}"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="es_CL">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/img/marca/optimizo-iso.svg" type="image/svg+xml">
 <link rel="preload" href="/fuentes/inter-opsz.woff2" as="font" type="font/woff2" crossorigin>
@@ -254,6 +273,8 @@ PASOS = [
     ("Medir", "Medimos y evolucionamos", "Comparamos la condición anterior con los resultados y acompañamos la evolución."),
 ]
 FAQ_OPT = [
+    ("¿Qué hace Optimizo?", "Armamos sistemas. Unimos inteligencia artificial, software y automatización en sistemas que trabajan dentro de tu operación: flujos de agentes como Kaizen, visión artificial como Lumina, software a la medida y Medula, la memoria de tu IA."),
+    ("¿Necesito un proyecto con ustedes para usar Medula?", "No. Medula es nuestro producto: creas tu cuenta en getmedula.ai, conectas tu ChatGPT o Claude y tus aplicaciones, y empiezas gratis. Si tu empresa necesita algo más complejo, sumamos ingeniería y lo instalamos contigo."),
     ("¿Tengo que llegar con la solución definida?", "No. No necesitas llegar con la solución definida. Cuéntanos qué necesitas mejorar y te ayudamos a explorar cómo hacerlo posible, desde una mejora puntual hasta un proyecto de transformación de mayor alcance."),
     ("¿Tengo que cambiar los sistemas que ya uso?", "No. Nuestro punto de partida es tu operación, no un software determinado: conectamos e integramos lo que ya usas y diseñamos el software alrededor de tus procesos."),
     ("¿Qué es Kaizen?", "Un equipo de agentes de IA para tu área comercial: atienden leads por WhatsApp, llamada y correo, agendan reuniones, siguen cotizaciones y reactivan clientes, con tu equipo aprobando lo importante."),
@@ -280,17 +301,17 @@ def sec_desafio():
 
 def tarjetas_soluciones():
     k = f'''<a class="sol sol--kaizen rv" href="/soluciones/kaizen/" aria-label="Kaizen: agentes de IA para tu equipo comercial">
-  <div class="sol-top"><img class="sol-marca" src="/img/marca/kaizen.svg" alt="Kaizen" width="110" height="26"><span class="sol-ir">{DIAG}</span></div>
+  <div class="sol-top"><img class="sol-marca" src="/img/marca/kaizen.svg" alt="Kaizen" width="110" height="26"><span class="sol-der"><span class="sol-tipo">Sistema con ingeniería</span><span class="sol-ir">{DIAG}</span></span></div>
   <div class="equipo-k" aria-hidden="true">{"".join(f'<img src="/img/kaizen/{a}.png" alt="" loading="lazy">' for a in ["sofia", "claudio", "maria", "emilia", "steve"])}</div>
   <div class="sol-txt"><span class="eti eti--sin">Agentes de IA · Ventas</span><h3>Superpoderes para tu equipo comercial.</h3><p>Ninguna oportunidad se queda sin seguimiento: agentes que atienden, agendan, siguen y reactivan por WhatsApp, llamada y correo.</p></div>
 </a>'''
     l = f'''<a class="sol rv" style="--d:.08s" href="/soluciones/lumina/" aria-label="Lumina: visión artificial con IA">
   <div class="sol-media">{video("/video/lumina/trafico.mp4", "/video/lumina/trafico.jpg")}</div>
-  <div class="sol-top"><img class="sol-marca sol-marca--lumina" src="/img/marca/lumina-blanco.svg" alt="Lumina" width="68" height="26"><span class="sol-ir">{DIAG}</span></div>
+  <div class="sol-top"><img class="sol-marca sol-marca--lumina" src="/img/marca/lumina-blanco.svg" alt="Lumina" width="68" height="26"><span class="sol-der"><span class="sol-tipo">Sistema con ingeniería</span><span class="sol-ir">{DIAG}</span></span></div>
   <div class="sol-txt"><span class="eti eti--sin">Visión artificial con IA</span><h3>Convertimos cámaras en decisiones.</h3><p>Detecta riesgos, avisa a tiempo y activa respuestas en tu operación.</p></div>
 </a>'''
     m = f'''<a class="sol sol--medula rv" style="--d:.16s" href="/soluciones/medula/" aria-label="Medula: la memoria de tu IA">
-  <div class="sol-top"><img class="sol-marca" src="/img/marca/medula.svg" alt="Medula" width="92" height="26"><span class="sol-ir">{DIAG}</span></div>
+  <div class="sol-top"><img class="sol-marca" src="/img/marca/medula.svg" alt="Medula" width="92" height="26"><span class="sol-der"><span class="sol-tipo">Producto · empieza gratis</span><span class="sol-ir">{DIAG}</span></span></div>
   <div class="chat-m" aria-hidden="true"><div class="b yo">¿Qué quedé de hacer esta semana?</div><div class="b ia"><small>Claude · con Medula</small>Tres cosas: responder <b>2 correos</b>, entregar <b>el informe</b> el viernes y renovar <b>el dominio</b>.</div><div class="b pide"><small>Medula quiere</small>Agendar el informe en tu calendario<div><i>Aprobar</i><i>Ahora no</i></div></div></div>
   <div class="sol-txt"><span class="eti eti--sin">Memoria para tu IA</span><h3>Tu IA, con memoria y con tus apps.</h3><p>Le da a tu ChatGPT o Claude una memoria y acceso a tus aplicaciones, con los permisos que tú defines.</p></div>
 </a>'''
@@ -338,6 +359,48 @@ def herramientas():
 </div></section>'''
 
 
+def blog_teaser(sol=None, n=3, nube=False):
+    import blog
+    return blog.teaser(sys.modules[__name__], sol, n, nube)
+
+
+def clientes(titulo='Empresas con las que <span class="gris">hemos trabajado.</span>', nube=False, cuantos=15, compacto=False):
+    """Franjas de logos que corren por la pantalla (Max, 22-nov: «barras horizontales que corran», se ven más marcas)."""
+    cl = CLIENTES[:cuantos]
+    mitad = (len(cl) + 1) // 2
+    def logo_c(n, f, w, oculto):
+        alt = "" if oculto else n
+        return f'<span class="cli"><img class="cli-g" src="/img/clientes/g/{f}.webp" alt="{alt}" width="{w}" height="212" loading="lazy" decoding="async"><img class="cli-c" src="/img/clientes/c/{f}.webp" alt="" aria-hidden="true" width="{w}" height="212" loading="lazy" decoding="async"></span>'
+    def fila(items, inv):
+        una = lambda oc: "".join(logo_c(n, f, w, oc) for n, f, w in items)
+        return f'<div class="marq{" marq--inv" if inv else ""}"><div class="marq-pista"><div class="marq-g">{una(False)}</div><div class="marq-g" aria-hidden="true">{una(True)}</div><div class="marq-g" aria-hidden="true">{una(True)}</div></div></div>'
+    franjas = f'<div class="marqs rv">{fila(cl[:mitad], False)}{fila(cl[mitad:], True)}</div>'
+    if compacto:
+        return f'''<section class="clientes clientes--compacto" aria-labelledby="h-cli">
+  <h2 class="clientes-t rv" id="h-cli">Empresas con las que hemos trabajado</h2>
+  {franjas}
+</section>'''
+    return f'''<section class="sec{" sec--nube" if nube else ""} clientes" id="clientes" aria-labelledby="h-cli"><div class="wrap">
+  {cab("Clientes", titulo, "Industria, retail, logística y consumo masivo: operaciones exigentes donde cada proceso cuenta.", id_="h-cli")}
+</div>{franjas}</section>'''
+
+
+def sec_dos_caminos():
+    """Lo que hacemos: armar sistemas. Medula es producto; lo demás parte con ingeniería."""
+    sis = [("Kaizen", "/img/marca/kaizen-iso.svg", "Flujos de agentes para tu área comercial", "/soluciones/kaizen/"),
+           ("Lumina", "/img/marca/lumina-iso.svg", "Visión artificial para tu operación", "/soluciones/lumina/"),
+           ("Agentes de IA", "/img/marca/optimizo-iso.svg", "Flujos de agentes para cada área", "/soluciones/agentes-de-ia/"),
+           ("A la medida", "/img/marca/optimizo-iso.svg", "Software y automatización alrededor de tus procesos", "/servicios/")]
+    li = "".join(f'<li><a href="{u}"><img src="{i}" alt="" width="22" height="22"><span><b>{n}</b><span>{d}</span></span>{FLECHA}</a></li>' for n, i, d, u in sis)
+    return f'''<section class="sec" id="sistemas" aria-labelledby="h-sis"><div class="wrap">
+  {cab("Lo que hacemos", 'Armamos sistemas. <span class="gris">Diseñados contigo o listos para activar.</span>', "Unimos inteligencia artificial, software y automatización en sistemas que trabajan dentro de tu operación. Hay dos formas de empezar.", id_="h-sis")}
+  <div class="caminos">
+    <article class="camino rv"><span class="camino-t">Sistemas con ingeniería</span><h3>Diseñamos e implementamos el sistema contigo.</h3><p>Todo parte con un Discovery: entendemos tu operación, diseñamos el sistema, lo implementamos por etapas y medimos lo que mejora. Agentes, cámaras, software e integraciones, conectados a lo que ya usas.</p><ul class="camino-l">{li}</ul><div class="btns">{btn("Agenda tu Discovery")}</div></article>
+    <article class="camino camino--prod rv" style="--d:.08s"><span class="camino-t">Producto · lo activas tú</span><img class="camino-marca" src="/img/marca/medula.svg" alt="Medula" width="120" height="32"><h3>Tu IA, con memoria y con tus apps.</h3><p>Medula se contrata sin un proyecto previo: creas tu cuenta, conectas tu ChatGPT o Claude y tus aplicaciones, y empiezas gratis, sin tarjeta. Para ti o para todo tu equipo.</p><p class="camino-nota"><b>¿Tu empresa necesita algo más complejo?</b> También sumamos ingeniería: con Business conectamos tus sistemas a medida y lo instalamos contigo.</p><div class="btns"><a class="btn btn--medula" href="{URL_MEDULA}" rel="noopener">Empieza gratis{DIAG}</a><a class="btn btn--borde" href="/soluciones/medula/">Conoce Medula</a></div></article>
+  </div>
+</div></section>'''
+
+
 # ───────────────────────── páginas ─────────────────────────
 def p_inicio():
     c = f'''
@@ -352,7 +415,7 @@ def p_inicio():
     </div>
   </div>
 </section>
-{herramientas()}
+{clientes(compacto=True)}
 <section class="sec" aria-labelledby="h-qs"><div class="wrap">
   <div class="dos">
     <div><span class="eti rv">Quiénes somos</span><h2 class="t2 rv" style="--d:.05s;margin-top:18px" id="h-qs">Inteligencia artificial y tecnología aplicadas a problemas reales.</h2></div>
@@ -360,15 +423,18 @@ def p_inicio():
   </div>
   {sec_capacidades()}
 </div></section>
+{sec_dos_caminos()}
 {sec_desafio()}
 <section class="sec" id="soluciones" aria-labelledby="h-sol"><div class="wrap">
   {cab("Soluciones", 'Superpoderes que ya estamos construyendo. <span class="gris">Elige tu camino.</span>', "Cada solución nace de un problema real y tiene su propia forma de trabajar contigo.", f'<a class="enlace" href="/soluciones/" style="margin-top:22px">Ver todas las soluciones {FLECHA}</a>', id_="h-sol")}
   {tarjetas_soluciones()}
   <div class="medida rv"><div><b>¿Tu desafío no calza con una solución?</b><p>Diseñamos soluciones específicas: una aplicación, una automatización o un agente con alcance definido, alrededor de tus procesos.</p></div>{btn("Ver servicios", "/servicios/", "btn--borde")}</div>
 </div></section>
+{herramientas()}
 {sec_areas()}
 {sec_poderes()}
 {sec_metodo()}
+{blog_teaser()}
 {faq("Preguntas", '¿Tienes dudas? <span class="gris">Pregúntanos.</span>', FAQ_OPT, extra=f'<a class="enlace rv" href="/contacto/" style="margin-top:24px">¿Prefieres conversarlo? Agenda tu Discovery {FLECHA}</a>')}
 {cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué necesitas mejorar. Nosotros te ayudamos a explorar cómo hacerlo posible.", "Desde una mejora puntual hasta un proyecto de transformación de mayor alcance.")}'''
     return pagina("/", "Optimizo · Inteligencia artificial, software y automatización para empresas",
@@ -391,20 +457,14 @@ def p_soluciones():
 <section class="sec sec--sin" style="padding-top:0"><div class="wrap">
   {tarjetas_soluciones()}
 </div></section>
-<section class="sec" aria-labelledby="h-cmp"><div class="wrap">
-  {cab("En una mirada", "Qué resuelve cada una.", id_="h-cmp")}
-  <div class="grid g3">
-    <article class="card rv" style="--c:var(--kaizen)"><img src="/img/marca/kaizen.svg" alt="Kaizen" height="24" style="height:24px;width:auto"><h3>Para tu equipo comercial</h3><p>Agentes de IA que atienden a cada lead por WhatsApp, llamada y correo, agendan reuniones, siguen cotizaciones y reactivan clientes. Tu equipo aprueba lo importante.</p><a class="enlace" href="/soluciones/kaizen/" style="margin-top:auto;padding-top:14px">Conoce Kaizen {FLECHA}</a></article>
-    <article class="card rv" style="--d:.06s;--c:var(--lumina)"><img src="/img/marca/lumina.svg" alt="Lumina" height="24" style="height:24px;width:auto"><h3>Para la operación en terreno</h3><p>Cámaras que entienden lo que ven: detectan riesgos como EPP, cercanía persona–vehículo y zonas restringidas, avisan en el momento y dejan la evidencia lista.</p><a class="enlace" href="/soluciones/lumina/" style="margin-top:auto;padding-top:14px">Conoce Lumina {FLECHA}</a></article>
-    <article class="card rv" style="--d:.12s;--c:var(--medula)"><img src="/img/marca/medula.svg" alt="Medula" height="24" style="height:24px;width:auto"><h3>Para la información de tu empresa</h3><p>Le da a tu ChatGPT o Claude una memoria y acceso a tus aplicaciones: Gmail, Drive, tu CRM, tu ERP y más de 170. Tú decides qué puede leer y qué puede escribir.</p><a class="enlace" href="/soluciones/medula/" style="margin-top:auto;padding-top:14px">Conoce Medula {FLECHA}</a></article>
-  </div>
-</div></section>
+{sec_dos_caminos()}
 <section class="sec sec--nube" aria-labelledby="h-med"><div class="wrap">
   {cab("A la medida", 'Y cuando tu desafío pide algo propio, <span class="gris">lo diseñamos contigo.</span>', "La estructura de Optimizo conserva espacio para desarrollar soluciones específicas que no requieran una plataforma existente: una aplicación, una automatización o un agente con alcance definido.", f'<a class="enlace" href="/servicios/" style="margin-top:22px">Ver servicios {FLECHA}</a>', id_="h-med")}
   {sec_capacidades()}
 </div></section>
 {sec_areas('Cada área, <span class="gris">con su solución.</span>')}
-{cierre("¿Qué podríamos optimizar en tu empresa?", "Cuéntanos qué necesitas mejorar y te ayudamos a elegir el camino: una solución existente o una a la medida.")}'''
+{clientes(nube=True)}
+{cierre("¿Qué podríamos optimizar en tu empresa?", "Cuéntanos qué necesitas mejorar y te ayudamos a elegir el camino: un sistema diseñado contigo o un producto listo para activar.")}'''
     return pagina("/soluciones/", "Soluciones de inteligencia artificial para empresas · Optimizo",
                   "Kaizen (agentes de IA para ventas por WhatsApp), Lumina (visión artificial con IA) y Medula (la memoria de tu IA), más soluciones a la medida.",
                   c, "soluciones")
@@ -431,59 +491,13 @@ FAQ_KAIZEN = [
 
 
 def p_kaizen():
-    ag = "".join(f'''<article class="agente rv" style="--d:{i*.06:.2f}s"><div class="agente-f"><img src="/img/kaizen/{k}.png" alt="{n}, agente de Kaizen" loading="lazy"></div><div class="agente-t"><small>{r}</small><h3>{n}</h3><p>{d}</p><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></div></article>''' for i, (k, n, r, d, l) in enumerate(AGENTES))
-    flujos = [("SDR", "María agenda en minutos", "Llega un lead desde un anuncio, María le escribe, lo llama si no responde y le deja la reunión en el calendario."),
-              ("Sales Coordinator", "Claudio no deja que nadie falte", "Confirma con el link, recuerda el día antes y minutos antes, graba la reunión y deja la minuta lista."),
-              ("Account Manager", "Emilia sigue cada cotización", "Retoma las cotizaciones en el momento justo y avisa cuando el cliente envía su orden de compra."),
-              ("BDR", "Sofía reactiva lo que se enfrió", "Vuelve a hablar con contactos en pausa, con un mensaje distinto cada vez, y detecta nuevas oportunidades.")]
-    fl = "".join(f'<article class="card rv" style="--d:{i*.06:.2f}s;--c:var(--kaizen)"><small>{a}</small><h3>{t}</h3><p>{d}</p></article>' for i, (a, t, d) in enumerate(flujos))
-    pasos = [("Conversamos", "Entendemos tu proceso comercial, tus productos y tu forma de hablar."), ("Conectamos", "WhatsApp, correo, calendario y tu CRM, sin cambiar tus herramientas."),
-             ("Probamos", "Los agentes practican con conversaciones simuladas antes de hablar con clientes."), ("Activamos", "Empiezan a trabajar con tu equipo supervisando cada decisión importante.")]
-    ps = "".join(f'<article class="paso" style="--d:{i*.15:.2f}s"><span class="paso-n">0{i+1}</span><h3 style="margin-top:22px">{t}</h3><p>{d}</p></article>' for i, (t, d) in enumerate(pasos))
-    integ = "".join(f'<span title="{n}"><img src="{logo(n)}" alt="{n}" width="26" height="26" loading="lazy"></span>' for n in ["WhatsApp", "Gmail", "Google Calendar", "Outlook", "Meta", "Zoho", "HubSpot", "Salesforce", "Teams"])
-    c = f'''
-<section class="cabeza"><div class="wrap">
-  <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/soluciones/">Soluciones</a><span>/</span><span>Kaizen</span></nav>
-  <div class="cabeza-g">
-    <div>
-      <div class="marca-sol rv"><img src="/img/marca/kaizen.svg" alt="Kaizen" width="140" height="34"><span class="de">de Optimizo</span></div>
-      <h1 class="t1 rv" style="--d:.05s"><span class="eti h1-eti">Agentes de IA para ventas y WhatsApp Business</span>Superpoderes para tu equipo comercial.</h1>
-      <p class="lead rv" style="--d:.1s">Ninguna oportunidad se queda sin seguimiento. Los agentes de IA se encargan de lo repetitivo, todos a la vez y sin pausa; tu equipo se dedica a lo que solo una persona puede hacer: cerrar.</p>
-      <div class="btns rv" style="--d:.15s;margin-top:32px">{btn("Agenda tu Discovery", DISC + "?interes=Kaizen")}<a class="btn btn--borde" href="#agentes">Conoce a los agentes</a></div>
-    </div>
-    <div class="k-escena rv" style="--d:.1s" aria-hidden="true">{"".join(f'<img src="/img/kaizen/{a}.png" alt="">' for a in ["sofia", "claudio", "maria", "emilia", "steve"])}</div>
-  </div>
-</div></section>
-<section class="herr" aria-label="Integraciones de Kaizen"><div class="wrap herr-in"><p class="rv">Se conecta con lo que ya usas, sin cambiar tus herramientas.</p><div class="herr-logos rv" style="--d:.08s">{integ}</div></div></section>
-<section class="sec" aria-labelledby="h-vs"><div class="wrap">
-  {cab("Comparativa", 'El mismo lead, <span class="gris">dos caminos.</span>', "Lo repetitivo se automatiza. Tu equipo se enfoca en lo que cierra negocios.", id_="h-vs")}
-  {vs([("Respuesta", "El WhatsApp queda sin leer hasta el otro día.", "María le responde en minutos y pregunta lo justo."), ("Llamada", "Nadie lo llama: el vendedor está en terreno.", "Si no contesta, María lo llama dentro del horario."), ("Reunión", "Cuando le escriben, ya cotizó con otro.", "La reunión queda en el calendario de tu equipo, con su link."), ("Resultado", "Nadie se entera de que se perdió.", "Claudio confirma, recuerda y deja la minuta.")], "Sin Kaizen", "Con Kaizen", "var(--kaizen)")}
-  <p class="chico rv" style="margin-top:16px">Ejemplo ilustrativo.</p>
-</div></section>
-<section class="sec sec--nube" id="agentes" aria-labelledby="h-ag"><div class="wrap">
-  {cab("Los agentes", 'Encuentra al agente <span class="gris">para cada etapa.</span>', "Cada agente está diseñado para hacerse cargo de una función concreta de tu área comercial, para que dejes de hacer malabares y armes un equipo que escala contigo.", id_="h-ag")}
-  <div class="agentes">{ag}</div>
-</div></section>
-<section class="sec" aria-labelledby="h-fl"><div class="wrap">
-  {cab("En la práctica", 'Automatización que trabaja <span class="gris">mientras duermes.</span>', "Flujos que ya cambian el trabajo comercial: más conversaciones y menos horas de trabajo manual.", id_="h-fl")}
-  <div class="grid g4">{fl}</div>
-</div></section>
-<section class="sec" aria-labelledby="h-kp"><div class="wrap">
-  {cab("Cómo funciona", 'De la primera conversación <span class="gris">a tu equipo trabajando con agentes.</span>', "", f'<div class="btns" style="margin-top:4px">{btn("Agenda tu Discovery", DISC + "?interes=Kaizen")}</div>', id_="h-kp")}
-  <div class="pasos">{ps}</div>
-</div></section>
-<section class="sec sec--sin" style="padding-top:0"><div class="wrap"><a class="ir-sitio rv" href="{URL_KAIZEN}" rel="noopener"><img src="/img/marca/kaizen.svg" alt="Kaizen" width="120" height="30"><p><b>Conoce a cada agente en detalle.</b> Conversaciones de ejemplo, el sistema completo y la comparativa en el sitio de Kaizen.</p><span class="enlace">Ir al sitio de Kaizen {DIAG}</span></a></div></section>
-{faq("Preguntas", 'Lo que todos nos preguntan <span class="gris">sobre Kaizen.</span>', FAQ_KAIZEN)}
-{cierre("Superpoderes para tu equipo comercial.", "Agenda tu Discovery y lo vemos con un caso parecido al tuyo.", interes="Kaizen")}'''
-    ld = [faq_ld(FAQ_KAIZEN), {"@context": "https://schema.org", "@type": "Service", "name": "Kaizen · Agentes de IA para ventas", "serviceType": "Agentes de IA para WhatsApp Business y ventas", "provider": {"@type": "Organization", "name": "Optimizo"}, "areaServed": "CL", "url": DOMINIO + "/soluciones/kaizen/"}]
-    return pagina("/soluciones/kaizen/", "Agentes de IA para ventas y WhatsApp Business · Kaizen de Optimizo",
-                  "Kaizen: agentes de IA que atienden leads por WhatsApp, llamada y correo, agendan reuniones, siguen cotizaciones y reactivan clientes. Se conecta a tu CRM.",
-                  c, "soluciones", ld=ld)
+    import kaizen  # sitio/kaizen.py: el flujo completo de Kaizen y una página por agente (sesión de Kaizen)
+    return kaizen.pagina_kaizen(sys.modules[__name__], FAQ_KAIZEN)
 
 
 # ── Lumina ──
 FAQ_LUMINA = [
-    ("¿Qué puede detectar Lumina?", "Personas, vehículos, objetos y condiciones definidas para cada escena: uso de EPP, acercamientos entre personas y equipos móviles, ingresos a zonas restringidas y eventos observables como humo, amagos de incendio, caídas u obstáculos, sujetos a validación técnica."),
+    ("¿Qué puede detectar Lumina?", "Personas, vehículos, objetos y condiciones definidas para cada escena: uso de EPP, acercamientos entre personas y equipos móviles, ingresos a zonas restringidas y eventos observables como humo, amagos de incendio, caídas u obstáculos."),
     ("¿Funciona con las cámaras que ya tengo?", "La solución recibe video y señales desde terreno. Qué cámaras sirven, y si hace falta sumar alguna, se valida según cobertura, red y equipamiento disponible."),
     ("¿Dónde se procesa el video?", "Tú eliges. Con Edge AI, en tu operación, en un PC industrial o servidor con GPU conectado a la red local. Con Cloud AI, en la nube, sin infraestructura local de cómputo, con una conexión estable y segura."),
     ("¿De qué depende el costo?", "De la cantidad de cámaras, del procesamiento y de los modelos o entrenamientos que requiere cada punto. En Edge AI también considera la infraestructura local."),
@@ -496,7 +510,7 @@ def p_lumina():
             ("trafico", "Interacción crítica", "Persona–vehículo", "Acercamientos entre personas y equipos móviles."),
             ("zona", "Control de acceso", "Zonas restringidas", "Ingresos, permanencias o cruces de línea."),
             ("despacho", "Tráfico interno", "Equipos móviles", "Rutas, cruces y puntos ciegos de la operación."),
-            ("inventario", "Condiciones críticas", "Eventos críticos", "Humo, amagos de incendio, caídas, obstáculos o condiciones ergonómicas, sujetos a validación técnica.")]
+            ("inventario", "Condiciones críticas", "Eventos críticos", "Humo, amagos de incendio, caídas, obstáculos o condiciones ergonómicas.")]
     ap = "".join(f'<article class="vcard rv" style="--d:{i*.06:.2f}s;--c:var(--lumina-t)"><div class="vcard-m">{video(f"/video/lumina/{v}.mp4", f"/video/lumina/{v}.jpg")}<span class="rec">CAM 0{i+1}</span></div><small>{k}</small><h3>{t}</h3><p>{d}</p></article>' for i, (v, k, t, d) in enumerate(apps))
     desafio = [("Alguien trabaja sin casco", "Nadie lo ve hasta que pasa algo. Lumina lo detecta y avisa al instante."),
                ("Una grúa pasa junto a un peatón", "Se descubre días después, en la grabación. La baliza se enciende en el momento."),
@@ -543,7 +557,7 @@ def p_lumina():
 </div></section>
 <section class="sec sec--sin" style="padding-top:0"><div class="wrap"><a class="ir-sitio rv" href="{URL_LUMINA}" rel="noopener"><img src="/img/marca/lumina.svg" alt="Lumina" width="80" height="30"><p><b>Mira cómo funciona, paso a paso.</b> De lo que ve la cámara a tu equipo en terreno, en el sitio de Lumina.</p><span class="enlace">Ir a lumina.optimizo.ai {DIAG}</span></a></div></section>
 {faq("Preguntas", 'Lo que todos nos preguntan <span class="gris">sobre Lumina.</span>', FAQ_LUMINA)}
-{cierre("Convertimos cámaras en decisiones.", "Revisemos tu proyecto y evaluemos la mejor solución para anticipar riesgos y evitar accidentes.", "Los casos de uso son referenciales y requieren validación técnica según la infraestructura, el entorno y las condiciones de cada operación.", "Lumina")}'''
+{cierre("Convertimos cámaras en decisiones.", "Revisemos tu proyecto y evaluemos la mejor solución para anticipar riesgos y evitar accidentes.", interes="Lumina")}'''
     ld = [faq_ld(FAQ_LUMINA), {"@context": "https://schema.org", "@type": "Service", "name": "Lumina · Visión artificial con IA", "serviceType": "Cámaras con inteligencia artificial para seguridad industrial", "provider": {"@type": "Organization", "name": "Optimizo"}, "areaServed": "CL", "url": DOMINIO + "/soluciones/lumina/"}]
     return pagina("/soluciones/lumina/", "Visión artificial y cámaras con IA para la industria · Lumina de Optimizo",
                   "Lumina convierte cámaras en decisiones: detecta uso de EPP, cercanía persona–vehículo y zonas restringidas, avisa en el momento y deja la evidencia lista.",
@@ -582,7 +596,7 @@ def p_medula():
       <div class="marca-sol rv"><img src="/img/marca/medula.svg" alt="Medula" width="120" height="34"><span class="de">de Optimizo</span></div>
       <h1 class="t1 rv" style="--d:.05s"><span class="eti h1-eti" style="color:var(--medula)">Memoria para ChatGPT y Claude conectada a tus apps</span>Tu IA, con memoria y con tus apps.</h1>
       <p class="lead rv" style="--d:.1s">Medula le da a tu ChatGPT o Claude una memoria que guarda lo que tú le pides y acceso a tus aplicaciones: Gmail, Drive, tu CRM, tu ERP y más de 170. Para ti o para todo tu equipo, y tú decides qué puede leer y qué puede escribir.</p>
-      <div class="btns rv" style="--d:.15s;margin-top:32px">{btn("Medula para empresas", DISC + "?interes=Medula")}<a class="btn btn--borde" href="{URL_MEDULA}" rel="noopener">Empieza gratis{DIAG}</a></div>
+      <div class="btns rv" style="--d:.15s;margin-top:32px"><a class="btn btn--medula" href="{URL_MEDULA}" rel="noopener">Empieza gratis{DIAG}</a>{btn("Medula para empresas", DISC + "?interes=Medula", "btn--borde")}</div>
     </div>
     <div class="m-escena rv" style="--d:.1s" aria-hidden="true"><div class="chat-m"><div class="b yo">¿Qué quedé de hacer esta semana?</div><div class="b ia"><small>Claude · con Medula</small>Tres cosas: responder <b>2 correos</b>, entregar <b>el informe</b> el viernes y renovar <b>el dominio</b>.</div><div class="b pide"><small>Medula quiere</small>Agendar el informe en tu calendario<div><i>Aprobar</i><i>Ahora no</i></div></div></div><div class="logos-m">{apps}</div></div>
   </div>
@@ -600,6 +614,12 @@ def p_medula():
   {cab("Cómo funciona", 'Tu memoria y tus apps, <span class="gris">dentro de tu IA.</span>', "Úsalo desde Claude o ChatGPT, el que tu equipo ya tiene.", id_="h-cm")}
   <div class="pasos">{cm}</div>
 </div></section>
+<section class="sec" aria-labelledby="h-pi"><div class="wrap">
+  <div class="caminos caminos--medula">
+    <article class="camino camino--prod rv"><span class="camino-t">Producto · lo activas tú</span><h3>Lo configuras tú, en minutos.</h3><p>Medula no necesita un proyecto previo. Creas tu cuenta, conectas tu ChatGPT o Claude y tus aplicaciones, y tu IA empieza a recordar lo que le pides. Para ti, gratis, o para tu equipo.</p><div class="btns"><a class="btn btn--medula" href="{URL_MEDULA}" rel="noopener">Empieza gratis{DIAG}</a></div></article>
+    <article class="camino rv" style="--d:.08s"><span class="camino-t">Con ingeniería de Optimizo</span><h3>Y cuando tu empresa necesita más, lo implementamos contigo.</h3><p>Áreas, CRM, mucha documentación o sistemas propios: con Business diseñamos la implementación, conectamos tus sistemas a medida y la instalamos junto a tu equipo.</p><div class="btns">{btn("Agenda tu Discovery", DISC + "?interes=Medula")}</div></article>
+  </div>
+</div></section>
 <section class="sec sec--nube" aria-labelledby="h-sg"><div class="wrap">
   {cab("Seguridad", 'Conectada, <span class="gris">no expuesta.</span>', "Tu información es tuya. Medula solo la entrega a tu IA cuando la pides, con los permisos de cada persona.", id_="h-sg")}
   <div class="grid g4">{sg}</div>
@@ -614,6 +634,68 @@ def p_medula():
     ld = [faq_ld(FAQ_MEDULA), {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Medula", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux, Web", "url": URL_MEDULA, "publisher": {"@type": "Organization", "name": "Optimizo"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CLP"}}]
     return pagina("/soluciones/medula/", "Memoria para ChatGPT y Claude conectada a tus apps · Medula de Optimizo",
                   "Medula le da a tu ChatGPT o Claude una memoria que guarda lo que le pides y acceso a Gmail, Drive, tu CRM, tu ERP y más de 170 apps. Para ti o para tu equipo.",
+                  c, "soluciones", ld=ld)
+
+
+# ── Agentes de IA (flujos de agentes) ──
+FAQ_AGENTES = [
+    ("¿Qué es un flujo de agentes?", "Un equipo de agentes de inteligencia artificial donde cada uno se hace cargo de una función concreta y se pasan el trabajo entre ellos y con tu equipo, siguiendo las reglas de tu empresa."),
+    ("¿En qué se diferencia de un chatbot?", "Un chatbot responde preguntas. Un agente ejecuta: escribe, llama, agenda, actualiza registros y avisa a la persona correcta, dentro de los permisos que definas."),
+    ("¿Los agentes toman decisiones solos?", "Lo repetitivo lo ejecutan solos. Las decisiones importantes pasan por la aprobación de tu equipo, y cada acción queda registrada."),
+    ("¿Tengo que cambiar mis herramientas?", "No. Los agentes se conectan a lo que ya usas: WhatsApp, correo, calendario, planillas, tu CRM o tu ERP."),
+    ("¿Qué es Kaizen?", "Nuestro flujo de agentes para el área comercial: María, Claudio, Emilia, Sofía y Steve atienden, agendan, siguen cotizaciones y reactivan clientes."),
+    ("¿Cómo empieza un proyecto de agentes?", "Con un Discovery: entendemos tu proceso, elegimos qué funciones asumen los agentes, los conectamos y los probamos con conversaciones simuladas antes de activarlos."),
+]
+
+
+def p_agentes():
+    que = [("Cada agente, una función", "Como en un buen equipo, cada agente se hace cargo de una tarea concreta: atender, coordinar, hacer seguimiento, conciliar o reportar."),
+           ("Conectados a lo que ya usas", "WhatsApp, correo, calendario, planillas, tu CRM y tu ERP. Los agentes trabajan donde ya está tu información."),
+           ("Tu equipo decide lo importante", "Lo repetitivo se ejecuta solo; lo importante pasa por la aprobación de una persona. Cada acción queda registrada.")]
+    q = "".join(f'<article class="card rv" style="--d:{i*.06:.2f}s"><span class="card-n">0{i+1}</span><h3>{t}</h3><p>{d}</p></article>' for i, (t, d) in enumerate(que))
+    areas = [("Ventas", "ventas", "Agentes que atienden cada lead, agendan reuniones, siguen cotizaciones y reactivan clientes.", "/soluciones/kaizen/", "Kaizen"),
+             ("Operaciones", "operaciones", "Procesos que se coordinan solos y alertas cuando algo se desvía.", "", ""),
+             ("Logística", "logistica", "Seguimiento de despachos, avisos a clientes y coordinación entre bodega y transporte.", "", ""),
+             ("Administración y finanzas", "finanzas", "Facturas, conciliaciones y reportes que se arman solos.", "", ""),
+             ("Prevención de riesgos", "riesgos", "Cada evento detectado por Lumina llega a la persona correcta, con su evidencia y su seguimiento.", "/soluciones/lumina/", "Lumina"),
+             ("Gerencia", "gerencia", "La información de toda la empresa, lista para decidir, con Medula como memoria.", "/soluciones/medula/", "Medula")]
+    ar = "".join(f'''<article class="area rv" style="--d:{i*.05:.2f}s"><div class="area-vid">{video(f"/video/areas/{v}.mp4", f"/video/areas/{v}.jpg")}</div><h3>{a}</h3><p>{t}</p><div class="area-sols">{f'<a class="chip" href="{u}">Con {n}</a>' if u else '<span class="chip">A la medida</span>'}</div></article>''' for i, (a, v, t, u, n) in enumerate(areas))
+    pasos = [("Conversamos", "Entendemos tu proceso, tus reglas y tu forma de hablar con clientes y proveedores."), ("Diseñamos", "Definimos qué funciones asume cada agente y qué decisiones quedan en manos de tu equipo."),
+             ("Conectamos y probamos", "Integramos tus herramientas y los agentes practican con casos simulados antes de trabajar en serio."), ("Activamos y medimos", "Empiezan a trabajar con tu equipo supervisando, y medimos lo que mejora.")]
+    ps = "".join(f'<article class="paso" style="--d:{i*.15:.2f}s"><span class="paso-n">0{i+1}</span><h3 style="margin-top:22px">{t}</h3><p>{d}</p></article>' for i, (t, d) in enumerate(pasos))
+    c = f'''
+<section class="cabeza"><div class="wrap">
+  <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/soluciones/">Soluciones</a><span>/</span><span>Agentes de IA</span></nav>
+  <div class="cabeza-g">
+    <h1 class="t1 rv"><span class="eti h1-eti">Agentes de IA y automatización de procesos para empresas</span>Agentes de IA que trabajan dentro de tu operación.</h1>
+    <div class="rv" style="--d:.1s"><p class="lead">Diseñamos flujos de agentes: equipos de inteligencia artificial que apoyan o ejecutan actividades según las reglas de tu empresa, conectados a lo que ya usas y con tu equipo aprobando lo importante.</p><div class="btns" style="margin-top:28px">{btn("Agenda tu Discovery", DISC + "?interes=Automatización")}<a class="btn btn--borde" href="/soluciones/kaizen/">Ver Kaizen</a></div></div>
+  </div>
+</div></section>
+<section class="sec sec--nube" aria-labelledby="h-qe"><div class="wrap">
+  {cab("Qué es un flujo de agentes", 'No es un chatbot. <span class="gris">Es un equipo que ejecuta.</span>', "Un chatbot responde preguntas. Un flujo de agentes hace el trabajo: escribe, llama, agenda, actualiza registros y avisa a la persona correcta.", id_="h-qe")}
+  <div class="grid g3">{q}</div>
+</div></section>
+<section class="sec" aria-labelledby="h-kz"><div class="wrap">
+  <a class="kz-banda rv" href="/soluciones/kaizen/">
+    <div><img src="/img/marca/kaizen.svg" alt="Kaizen" width="130" height="32"><h2 class="t3" id="h-kz">Kaizen: nuestro flujo de agentes para el área comercial.</h2><p>María atiende, Claudio coordina, Emilia sigue cada cotización, Sofía reactiva lo que se enfrió y Steve coordina a todos con tu equipo.</p><span class="enlace">Conoce Kaizen {FLECHA}</span></div>
+    <div class="kz-eq" aria-hidden="true">{"".join(f'<img src="/img/kaizen/{a}.png" alt="" loading="lazy">' for a in ["sofia", "claudio", "maria", "emilia", "steve"])}</div>
+  </a>
+</div></section>
+<section class="sec" aria-labelledby="h-ar"><div class="wrap">
+  {cab("Por área", 'Un flujo de agentes <span class="gris">para cada área de tu empresa.</span>', "Partimos por donde más se repite el trabajo y más se pierde el seguimiento.", id_="h-ar")}
+  <div class="areas">{ar}</div>
+</div></section>
+{herramientas()}
+<section class="sec" aria-labelledby="h-cp"><div class="wrap">
+  {cab("Cómo los construimos", 'De tu proceso <span class="gris">a tu equipo trabajando con agentes.</span>', "", f'<div class="btns" style="margin-top:4px">{btn("Agenda tu Discovery", DISC + "?interes=Automatización")}</div>', id_="h-cp")}
+  <div class="pasos">{ps}</div>
+</div></section>
+{blog_teaser("agentes")}
+{faq("Preguntas", 'Lo que todos nos preguntan <span class="gris">sobre agentes de IA.</span>', FAQ_AGENTES)}
+{cierre("¿Qué trabajo repetitivo le pasarías a un agente?", "Cuéntanos tu proceso y diseñamos contigo el flujo de agentes que lo resuelve.", interes="Automatización")}'''
+    ld = [faq_ld(FAQ_AGENTES), {"@context": "https://schema.org", "@type": "Service", "name": "Agentes de IA y flujos de agentes", "serviceType": "Agentes de inteligencia artificial para empresas", "provider": {"@type": "Organization", "name": "Optimizo"}, "areaServed": "CL", "url": DOMINIO + "/soluciones/agentes-de-ia/"}]
+    return pagina("/soluciones/agentes-de-ia/", "Agentes de IA para empresas: flujos de agentes a la medida · Optimizo",
+                  "Diseñamos flujos de agentes de IA para ventas, operaciones, logística y finanzas: agentes que ejecutan tareas, conectados a tus herramientas y con tu equipo aprobando lo importante.",
                   c, "soluciones", ld=ld)
 
 
@@ -715,7 +797,7 @@ def p_contacto():
     <form class="form rv" id="f-discovery" data-wa="{WA}" style="--d:.1s" novalidate>
       <div class="fila"><label><b>Nombre</b><input name="nombre" autocomplete="name" required></label><label><b>Empresa</b><input name="empresa" autocomplete="organization" required></label></div>
       <div class="fila"><label><b>Correo</b><input name="correo" type="email" autocomplete="email" required></label><label><b>Teléfono <span>(opcional)</span></b><input name="telefono" type="tel" autocomplete="tel" placeholder="+56 9"></label></div>
-      <label><b>Cargo <span>(opcional)</span></b><input name="cargo" autocomplete="organization-title"></label>
+      <div class="fila"><label><b>Cargo</b><input name="cargo" autocomplete="organization-title" required></label><label><b>Equipo comercial <span>(opcional)</span></b><select name="equipo"><option value="">¿Cuántas personas?</option><option>Solo yo</option><option>2 a 5</option><option>6 a 15</option><option>16 a 50</option><option>Más de 50</option><option>No tenemos equipo comercial</option></select></label></div>
       <fieldset style="border:0;display:grid;gap:10px"><legend style="font-size:13.5px;font-weight:600;margin-bottom:10px">¿Qué te interesa?</legend><div class="intereses">{ints}</div></fieldset>
       <label><b>¿Qué te gustaría mejorar? <span>(opcional)</span></b><textarea name="mensaje" placeholder="Cuéntanos tu desafío con tus palabras."></textarea></label>
       <button class="btn btn--tinta" type="submit">Agenda tu Discovery{FLECHA}</button>
@@ -724,10 +806,10 @@ def p_contacto():
     </form>
   </div>
 </div></section>
-{faq("Preguntas", 'Antes de <span class="gris">conversar.</span>', FAQ_OPT[:2] + FAQ_OPT[5:])}'''
+{faq("Preguntas", 'Antes de <span class="gris">conversar.</span>', FAQ_OPT[2:4] + FAQ_OPT[7:] + FAQ_OPT[1:2])}'''
     return pagina("/contacto/", "Contacto · Agenda tu Discovery con Optimizo",
                   "Agenda tu Discovery con Optimizo: cuéntanos qué necesitas mejorar y exploramos juntos cómo hacerlo posible con inteligencia artificial, software y automatización.",
-                  c, "contacto", ld=[faq_ld(FAQ_OPT[:2] + FAQ_OPT[5:])])
+                  c, "contacto", ld=[faq_ld(FAQ_OPT[2:4] + FAQ_OPT[7:] + FAQ_OPT[1:2])])
 
 
 def p_404():
@@ -746,6 +828,9 @@ def sitemap(rutas):
 if __name__ == "__main__":
     copiar_assets()
     rutas = [p_inicio(), p_soluciones(), p_kaizen(), p_lumina(), p_medula(), p_servicios(), p_como(), p_nosotros(), p_contacto()]
+    import blog
+    rutas += [p_agentes()] + blog.paginas(sys.modules[__name__])
+    rutas += __import__("kaizen").RUTAS_AGENTES  # páginas de cada agente de Kaizen
     p_404()
     sitemap(rutas)
     print(f"{len(rutas)} páginas + 404 en {WWW}")
