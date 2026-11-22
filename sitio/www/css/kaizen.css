@@ -324,3 +324,21 @@
   .kz-ag-pj{min-height:320px}.kz-ag-pj img{height:290px}
 }
 @media(prefers-reduced-motion:reduce){.kz-dc-sin,.kz-dc-con,.kz-dc-ic,.kz-dc-fin span,.kz-ej-ui .nt{opacity:1!important;transform:none!important}.kz-equipo a{animation:none}}
+
+/* ── v3 (22-nov): cómo funciona en 4 columnas, con la pieza real de cada paso ── */
+.kz-pasos4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:var(--cab)}
+.kz-p4{display:flex;flex-direction:column}
+.kz-p4-vis{position:relative;height:300px;background:var(--kz-papel);display:grid;place-items:center;padding:20px;overflow:hidden;margin-bottom:22px}
+.kz-p4-vis>div{width:100%;max-width:300px;font-size:13px}
+.kz-p4-vis .kz-v-tile b{width:40px;height:40px;font-size:15px}.kz-p4-vis .kz-v-tile img{width:46px;height:46px}.kz-p4-vis .kz-v-meet-bar i{width:30px;height:30px}.kz-p4-vis .kz-v-meet-bar i.rojo{width:42px}.kz-p4-vis .kz-v-meet-bar svg{width:14px;height:14px}
+.kz-p4-vis .kz-v-con{padding:4px 16px}.kz-p4-vis .kz-v-con-f{padding:11px 0;gap:10px}.kz-p4-vis .kz-v-con-f b{font-size:13.5px}.kz-p4-vis .kz-v-con-f img{width:22px;height:22px}.kz-p4-vis .kz-v-con-f img.ancho{width:44px}
+.kz-p4-vis .kz-v-m,.kz-p4-vis .kz-v-act-m{font-size:12.5px;padding:7px 10px}.kz-p4-vis .kz-v-ok li{font-size:12.5px}.kz-p4-vis .kz-v-prueba{padding:14px}.kz-p4-vis .kz-v-prueba-cab b{font-size:13px}
+.kz-p4-vis .kz-v-act-b span{padding:6px 9px;font-size:11.5px}.kz-p4-vis .kz-v-act-cab b{font-size:13.5px}
+.kz-p4-n{font-size:13px;font-weight:600;color:var(--kaizen);margin-bottom:10px}
+.kz-p4 h3{font-size:22px;letter-spacing:-.02em;font-weight:600;margin-bottom:8px}
+.kz-p4 p{color:var(--t2);font-size:15px;line-height:1.5}
+.kz-p4.visto .kz-v-sw{background:var(--teal)}.kz-p4.visto .kz-v-sw i{transform:translateX(18px)}.kz-p4.visto .kz-v-ok li{opacity:1;transform:none}.kz-p4.visto .kz-v-hab{animation:kz-habla 1.6s ease-in-out infinite}
+.kz-escena{max-width:520px;margin:var(--cab) auto 0;height:460px}
+.kz-conv{height:calc(100vh + var(--n)*24vh)}
+@media(max-width:1000px){.kz-pasos4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.kz-pasos4{grid-template-columns:1fr}.kz-p4-vis{height:280px}.kz-escena{height:420px}}

@@ -82,6 +82,7 @@ def copiar(C):
     R = C.REPO / "recursos/kaizen"
     pares = [(R / "avatares" / f, f"img/kaizen/av/{f}") for f in AVATAR.values()]
     pares += [(p, f"img/kaizen/logos/{p.name}") for p in (R / "logos").glob("*.svg")]
+    pares += [(R / "video" / f, f"video/kaizen/{f}") for f in ("mar.mp4", "mar.jpg")]
     for src, dst in pares:
         d = C.WWW / dst
         d.parent.mkdir(parents=True, exist_ok=True)
@@ -183,8 +184,7 @@ def pagina_kaizen(C, faq_base):
     }
     PASOS = [("Conversamos", "Entendemos tu proceso comercial, tus productos y tu forma de hablar.", "meet"), ("Conectamos", "WhatsApp, correo, calendario y tu CRM, sin cambiar tus herramientas.", "conecta"),
              ("Probamos", "Los agentes practican con conversaciones simuladas antes de hablar con clientes.", "prueba"), ("Activamos", "Empiezan a trabajar con tu equipo supervisando cada decisión importante.", "activa")]
-    pvis = "".join(f'<div class="kz-pv{" on" if n == 0 else ""}">{vis[k]}</div>' for n, (t, d, k) in enumerate(PASOS))
-    pasos = "".join(f'<div class="kz-paso{" on" if n == 0 else ""}" data-kz-paso="{n}"><div class="kz-paso-vm">{vis[k]}</div><span class="kz-paso-n">0{n+1}</span><h3>{t}</h3><p>{d}</p></div>' for n, (t, d, k) in enumerate(PASOS))
+    pasos = "".join(f'<article class="kz-p4 rv" style="--d:{n*.08:.2f}s"><div class="kz-p4-vis" aria-hidden="true">{vis[k]}</div><span class="kz-p4-n">0{n+1}</span><h3>{t}</h3><p>{d}</p></article>' for n, (t, d, k) in enumerate(PASOS))
     CMP = [("Responde y conversa solo", "Sí", "No", "Con menús", "No"), ("Llama por teléfono", "Sí", "Sí, una persona", "No", "No"), ("Agenda y recuerda reuniones", "Sí", "A veces", "Parcial", "No"),
            ("Registra minutas y visados", "Sí", "Rara vez", "No", "Manual"), ("Todo en una ficha por cliente", "Sí", "No", "No", "Si se carga a mano"), ("Tu equipo aprueba lo importante", "Siempre", "Sí", "No", "No")]
     selc = "".join(f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}">{t}</button>' for i, t in enumerate(["A mano", "Con un bot de flujos", "Solo con un CRM"]))
@@ -198,17 +198,16 @@ def pagina_kaizen(C, faq_base):
     <div>
       <div class="marca-sol rv"><img src="/img/marca/kaizen.svg" alt="Kaizen" width="140" height="34"><span class="de">de Optimizo</span></div>
       <h1 class="t1 rv" style="--d:.05s"><span class="eti h1-eti">Agentes de IA para ventas y WhatsApp Business</span>Superpoderes para tu <span class="kz-tl">equipo comercial.</span></h1>
-      <p class="lead rv" style="--d:.1s">Ninguna oportunidad se queda sin seguimiento. Los agentes de IA se encargan de lo repetitivo, todos a la vez y sin pausa; tu equipo se dedica a lo que solo una persona puede hacer: cerrar.</p>
+      <p class="lead rv" style="--d:.1s">Atienden a cada lead por WhatsApp, llamada y correo, y le dejan la reunión agendada.</p>
       <div class="btns rv" style="--d:.15s;margin-top:32px">{C.btn("Agenda tu Discovery", C.DISC + "?interes=Kaizen")}<a class="btn btn--borde" href="#agentes">Conoce a los agentes</a></div>
     </div>
     <div class="kz-equipo rv" style="--d:.1s" aria-label="Los agentes de Kaizen">{"".join(f'<a href="/soluciones/kaizen/{s}/" style="--i:{i}"><img src="{img_ag(s)}" alt="{BY[s]["nombre"]}, {largo(BY[s])}"><span><b>{BY[s]["nombre"]}</b><small>{corto(BY[s])}</small></span></a>' for i, s in enumerate(ORDEN))}</div>
   </div>
 </div></section>
-<section class="herr" aria-label="Integraciones de Kaizen"><div class="wrap herr-in"><p class="rv">Se conecta con lo que ya usas, sin cambiar tus herramientas.</p><div class="herr-logos rv" style="--d:.08s">{integ}</div></div></section>
 {C.clientes(compacto=True) if hasattr(C, "clientes") else ""}
 
 <section class="sec" aria-labelledby="h-dc"><div class="wrap">
-  {C.cab("Seguimiento de leads", 'El mismo lead, <span class="gris">dos caminos.</span>', "Lo repetitivo se automatiza. Tu equipo se enfoca en lo que cierra negocios.", id_="h-dc")}
+  {C.cab("Seguimiento de leads", 'El mismo lead, <span class="gris">dos caminos.</span>', "Lo repetitivo se automatiza. Tu equipo cierra.", id_="h-dc")}
   <div class="kz-dc" id="kz-dc"><div class="kz-dc-ini"><span><img src="{lg("meta")}" alt="" width="24" height="24">Llega un lead desde un anuncio</span></div>
     <div class="kz-dc-cab"><span class="kz-dc-cab-sin">Sin Kaizen</span><span class="kz-dc-cab-con"><img src="/img/marca/kaizen-iso.svg" alt="" width="20" height="20">Con Kaizen</span></div>
     <ol class="kz-dc-pasos">{cam}</ol>
@@ -217,13 +216,12 @@ def pagina_kaizen(C, faq_base):
 </div></section>
 
 <section class="sec sec--nube" aria-labelledby="h-auto"><div class="wrap">
-  <div class="kz-auto"><div>{C.cab("En la práctica", 'Automatización que trabaja <span class="gris">mientras duermes.</span>', id_="h-auto")}<p class="lead rv" style="--d:.1s;margin-top:-12px">Flujos que ya cambian el trabajo comercial de nuestros clientes: más conversaciones y menos horas de trabajo manual.</p></div>
-  <div class="kz-escena rv" id="kz-escena" aria-hidden="true"></div></div>
-  <div class="kz-ejs">{ejs}</div>
+  {C.cab("En la práctica", 'Automatización que trabaja <span class="gris">mientras duermes.</span>', "Un día de tu área comercial, del anuncio a la orden de compra.", id_="h-auto")}
+  <div class="kz-escena rv" id="kz-escena" aria-hidden="true"></div>
 </div></section>
 
 <section class="sec" id="agentes" aria-labelledby="h-ag"><div class="wrap">
-  {C.cab("Los agentes", 'Encuentra al agente <span class="gris">para cada etapa.</span>', "Cada agente está diseñado para hacerse cargo de una función concreta de tu área comercial, para que dejes de hacer malabares y armes un equipo que escala contigo.", id_="h-ag")}
+  {C.cab("Los agentes", 'Encuentra al agente <span class="gris">para cada etapa.</span>', "Cada agente se hace cargo de una función de tu área comercial.", id_="h-ag")}
 </div>
   <div class="kz-carw"><button class="kz-carb prev" type="button" aria-label="Agente anterior">{FLI}</button><div class="kz-car" id="kz-car"><div class="kz-track" id="kz-track">{cartas * 5}</div></div><button class="kz-carb next" type="button" aria-label="Agente siguiente">{FL}</button></div>
 </section>
@@ -236,17 +234,17 @@ def pagina_kaizen(C, faq_base):
 
 <section class="sec" id="como-funciona" aria-labelledby="h-kp"><div class="wrap">
   {C.cab("Cómo funciona", 'Del arranque <span class="gris">a los resultados.</span>', "Nos encargamos de conectar todo para que tú no tengas que hacerlo.", id_="h-kp")}
-  <div class="kz-pasos"><div class="kz-pasos-vis" aria-hidden="true">{pvis}<span class="kz-pasos-n" id="kz-pasos-n">01 / 04</span></div><div>{pasos}</div></div>
+  <div class="kz-pasos4">{pasos}</div>
 </div></section>
 
 <section class="sec sec--nube" id="comparativa" aria-labelledby="h-cmp"><div class="wrap">
-  {C.cab("Comparativa", '¿Cómo lo haces <span class="gris">hoy?</span>', "Elige cómo atiende hoy tu equipo y mira qué cambia con Kaizen.", id_="h-cmp")}
+  {C.cab("Comparativa", '¿Cómo lo haces <span class="gris">hoy?</span>', "Elige cómo atiende hoy tu equipo.", id_="h-cmp")}
   <div class="kz-cmp rv" id="kz-cmp"><div class="kz-cmp-sel" role="tablist" aria-label="Cómo atiendes hoy">{selc}<i aria-hidden="true"></i></div>
     <div class="kz-cmp-cab"><span></span><span class="kz-cmp-cab-sin">Sin Kaizen</span><span></span><span class="kz-cmp-cab-k"><img src="/img/marca/kaizen-iso.svg" alt="" width="20" height="20">Con Kaizen</span></div><div>{filas}</div></div>
 </div></section>
 {C.blog_teaser("kaizen") if hasattr(C, "blog_teaser") else ""}
 {faq_html}
-{C.cierre("Superpoderes para tu equipo comercial.", "Agenda tu Discovery y lo vemos con un caso parecido al tuyo.", interes="Kaizen")}'''
+{C.cierre("¿Qué parte de tu proceso comercial se te está escapando?", "Agenda tu Discovery y lo vemos con un caso parecido al tuyo.", interes="Kaizen", media=("/video/kaizen/mar.mp4", "/video/kaizen/mar.jpg"))}'''
     ld = [C.faq_ld(faq_todas), {"@context": "https://schema.org", "@type": "Service", "name": "Kaizen · Agentes de IA para ventas", "serviceType": "Agentes de IA para WhatsApp Business y ventas",
            "provider": {"@type": "Organization", "name": "Optimizo"}, "areaServed": "CL", "url": C.DOMINIO + "/soluciones/kaizen/"}]
     ruta = C.pagina("/soluciones/kaizen/", "Agentes de IA para ventas y WhatsApp Business · Kaizen de Optimizo",
@@ -282,12 +280,8 @@ def pagina_agente(C, a):
   </div>
 </div></section>
 <section class="sec" aria-labelledby="h-c1"><div class="wrap kz-dos">
-  <div>{C.cab("Conversación de ejemplo", 'Así se ve <span class="gris">en una conversación.</span>', id_="h-c1")}<p class="lead rv" style="margin-top:-12px">Ejemplo ilustrativo. Cada agente adopta el tono y la información de tu empresa.</p></div>
+  <div>{C.cab("Conversación de ejemplo", 'Así se ve <span class="gris">en una conversación.</span>', "Ejemplo ilustrativo, con el tono de tu empresa.", centro=False, id_="h-c1")}</div>
   {telefono(a)}
-</div></section>
-<section class="sec sec--nube" aria-labelledby="h-c2"><div class="wrap kz-dos">
-  <div>{C.cab("Memoria compartida", 'No necesitas explicarle <span class="gris">todo otra vez.</span>', id_="h-c2")}<p class="lead rv" style="margin-top:-12px">{a["nombre"]} lee la ficha del cliente antes de hablar: lo que ya se conversó, lo que pidió y lo que falta. Y lo que aprende queda disponible para el resto del equipo.</p></div>
-  <ul class="kz-lst rv">{lst}</ul>
 </div></section>
 <section class="sec" aria-labelledby="h-c3"><div class="wrap">
   {C.cab("Qué hace", f'Lo que hace <span class="gris">{a["nombre"]}.</span>', id_="h-c3")}
@@ -299,7 +293,7 @@ def pagina_agente(C, a):
   <div class="kz-chips rv" style="margin-top:40px"><span class="eti">Se conecta con</span>{con}</div>
 </div></section>
 {C.faq("Preguntas", f'Preguntas sobre <span class="gris">{a["nombre"]}.</span>', a["faq"])}
-{C.cierre("Superpoderes para tu equipo comercial.", "Agenda tu Discovery y lo vemos con un caso parecido al tuyo.", interes="Kaizen")}'''
+{C.cierre(f"¿Te imaginas a {a['nombre']} en tu equipo?", "Agenda tu Discovery y lo vemos con un caso parecido al tuyo.", interes="Kaizen", media=("/video/kaizen/mar.mp4", "/video/kaizen/mar.jpg"))}'''
     ld = [C.faq_ld(a["faq"]), {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Soluciones", "item": C.DOMINIO + "/soluciones/"},
         {"@type": "ListItem", "position": 2, "name": "Kaizen", "item": C.DOMINIO + "/soluciones/kaizen/"},
