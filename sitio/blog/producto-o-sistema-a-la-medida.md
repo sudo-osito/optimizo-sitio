@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 2
 categoria: Estrategia
 sol: optimizo
-portada: /video/areas/operaciones.jpg
-portada_alt: Línea de producción con personas trabajando
+portada: /img/blog/producto-o-sistema-a-la-medida.jpg
+portada_alt: Dos bloques en 3D: uno listo para usar y otro armado a la medida
 claves: software de IA a la medida, implementar inteligencia artificial en empresas, producto de IA, sistemas de IA para empresas
 ---
 Cuando una empresa decide incorporar inteligencia artificial, aparece rápido una pregunta: ¿compro algo que ya existe o lo hago a la medida? La respuesta no es una u otra para siempre. Depende de **cuánto depende la solución de tu operación**.

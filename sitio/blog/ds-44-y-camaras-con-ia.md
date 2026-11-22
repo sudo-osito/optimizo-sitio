@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 5
 categoria: Visión artificial
 sol: lumina
-portada: /video/lumina/trafico.jpg
-portada_alt: Grúa horquilla y peatón en una bodega, con detección de proximidad por IA
+portada: /img/blog/ds-44-y-camaras-con-ia.jpg
+portada_alt: Vista cenital de un trabajador en un paso peatonal y una grúa horquilla detenida ante la zona de seguridad
 claves: DS 44, decreto supremo 44, gestión preventiva de riesgos, matriz de riesgos, cámaras con IA prevención
 ---
 El **Decreto Supremo 44**, el reglamento sobre gestión preventiva de los riesgos laborales, rige desde el 1 de febrero de 2025 y reemplazó a los DS 40 y DS 54. Para muchas empresas significó ordenar su gestión preventiva alrededor de una matriz de riesgos y un programa de trabajo con responsables y plazos.

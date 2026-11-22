@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 1
 categoria: Estrategia
 sol: optimizo
-portada: /video/areas/gerencia.jpg
-portada_alt: Equipo de una empresa revisando datos en una pantalla
+portada: /img/blog/como-empezar-con-ia-en-tu-empresa.jpg
+portada_alt: Escalera de bloques en 3D con una esfera en el primer peldaño
 claves: implementar inteligencia artificial en empresas, transformación digital con IA, cómo empezar con IA, consultoría IA Chile
 ---
 Hoy las empresas tienen más herramientas tecnológicas que nunca. Sin embargo, muchas siguen enfrentando los mismos problemas de hace años: información repartida, tareas repetitivas, procesos desconectados y problemas que se detectan cuando ya ocurrieron.

@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 4
 categoria: Visión artificial
 sol: lumina
-portada: /video/lumina/zona.jpg
-portada_alt: Detección de ingreso a una zona restringida con cámara de IA
+portada: /img/blog/camaras-con-ia-y-privacidad-en-el-trabajo.jpg
+portada_alt: Chaleco, casco, guantes, lentes y una cámara domo sobre fondo naranjo
 claves: cámaras en el trabajo Chile, privacidad cámaras IA, Ley 21.719 datos personales, videovigilancia laboral
 ---
 Cuando una empresa evalúa sumar cámaras con inteligencia artificial, la primera duda del equipo suele ser: **¿nos van a vigilar?** Es una pregunta legítima, y la respuesta depende de cómo se diseña el sistema.

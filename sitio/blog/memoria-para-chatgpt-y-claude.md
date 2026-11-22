@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 3
 categoria: Memoria e IA
 sol: medula
-portada: /img/blog/medula.jpg
-portada_alt: Claude respondiendo con Medula qué tareas quedan pendientes esta semana
+portada: /img/blog/memoria-para-chatgpt-y-claude.jpg
+portada_alt: Correos y documentos que fluyen hacia un notebook y un celular, con el logo de Medula
 claves: memoria ChatGPT, memoria Claude, conectar ChatGPT con Gmail, IA con datos de la empresa, MCP
 ---
 Le contaste a tu IA cómo trabajas, qué clientes tienes y qué quedó pendiente. A la semana siguiente le preguntas «¿qué quedé de hacer?» y no sabe. Tu información sigue repartida entre WhatsApp, planillas de Excel, el correo y una libreta de Notion, y tu IA no ve nada de eso.

@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 6
 categoria: Visión artificial
 sol: lumina
-portada: /video/lumina/epp.jpg
-portada_alt: Cámara con IA detectando el uso de casco y chaleco en una planta
+portada: /img/blog/vision-artificial-seguridad-industrial.jpg
+portada_alt: Cámara de seguridad industrial sobre fondo naranjo, con el logo de Lumina
 claves: visión artificial seguridad industrial, cámaras con inteligencia artificial, detección EPP con IA, cámaras IA prevención de riesgos
 ---
 Casi todas las plantas, bodegas y centros de distribución tienen cámaras. Lo graban todo, pero nadie lo está mirando: lo que pasa en la operación queda guardado y se revisa cuando ya es tarde, para entender un accidente que ya ocurrió.

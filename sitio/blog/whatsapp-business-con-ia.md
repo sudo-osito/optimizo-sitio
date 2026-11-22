@@ -7,8 +7,8 @@ fecha: 2026-11-22
 orden: 7
 categoria: Agentes de IA
 sol: kaizen
-portada: /img/blog/whatsapp.jpg
-portada_alt: Conversación de WhatsApp entre un cliente y María, agente de IA de Kaizen
+portada: /img/blog/whatsapp-business-con-ia.jpg
+portada_alt: Celular con una conversación de WhatsApp respondida por un agente de IA de Kaizen
 claves: WhatsApp Business con IA, automatizar WhatsApp, chatbot WhatsApp ventas, agente IA WhatsApp
 ---
 En Chile, WhatsApp es el canal donde los clientes escriben primero. Llega un mensaje desde un anuncio, desde la web o desde una recomendación, y la pregunta es siempre la misma: ¿quién responde, y cuándo?

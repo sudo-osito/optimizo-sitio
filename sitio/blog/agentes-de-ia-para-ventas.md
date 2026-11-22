@@ -7,7 +7,8 @@ fecha: 2026-11-22
 orden: 8
 categoria: Agentes de IA
 sol: kaizen
-portada: /video/areas/ventas.jpg
+portada: /img/blog/agentes-de-ia-para-ventas.jpg
+portada_alt: Ruta de ventas en 3D que se divide en caminos, con el logo de Kaizen
 claves: agentes de IA para ventas, agente de ventas IA, automatizar seguimiento comercial, IA para equipos comerciales
 ---
 En casi todas las áreas comerciales pasa lo mismo: llegan más oportunidades de las que el equipo alcanza a atender bien. El lead que escribió el viernes en la tarde recibe respuesta el lunes, la cotización enviada nadie la vuelve a tocar y el cliente que compró hace un año nunca recibe un mensaje. No es falta de ganas: es falta de manos.
