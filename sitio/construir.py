@@ -15,7 +15,7 @@ REPO = RAIZ.parent
 PROY = REPO.parent
 DOMINIO = "https://optimizo.ai"
 WA = "56957080410"  # WhatsApp de Optimizo (el mismo del sitio de Lumina)
-V = "22nov1"        # versión de CSS/JS para que Firefox no muestre copias viejas
+V = "22nov2"        # versión de CSS/JS para que Firefox no muestre copias viejas
 
 URL_LUMINA = "https://lumina.optimizo.ai/"
 URL_MEDULA = "https://getmedula.ai/"

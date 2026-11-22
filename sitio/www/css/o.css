@@ -542,12 +542,11 @@ a.chip:hover { border-color: var(--tinta); color: var(--tinta); }
 .sol--kaizen .sol-tipo { background: rgba(56, 126, 128, .1); color: var(--kaizen); }
 .sol--medula .sol-tipo { background: rgba(52, 82, 157, .1); color: var(--medula); }
 
-/* Clientes: franjas que corren (dos filas en sentido contrario; se detienen al pasar el mouse) */
+/* Clientes: franjas que corren sin parar (dos filas en sentido contrario) */
 .marqs { display: grid; gap: clamp(10px, 1.2vw, 18px); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .marq { overflow: hidden; }
 .marq-pista { display: flex; width: max-content; animation: marq 70s linear infinite; }
 .marq--inv .marq-pista { animation-direction: reverse; animation-duration: 64s; }
-.marqs:hover .marq-pista { animation-play-state: paused; }
 .marq-g { display: flex; flex: none; }
 @keyframes marq { to { transform: translateX(-33.3333%); } }
 .cli { position: relative; flex: none; display: grid; place-items: center; width: clamp(150px, 14vw, 220px); height: clamp(64px, 5.6vw, 88px); padding: 0 clamp(14px, 1.6vw, 26px); }
