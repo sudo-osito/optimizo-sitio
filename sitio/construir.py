@@ -15,7 +15,7 @@ REPO = RAIZ.parent
 PROY = REPO.parent
 DOMINIO = "https://optimizo.ai"
 WA = "56957080410"  # WhatsApp de Optimizo (el mismo del sitio de Lumina)
-V = "22nov5"        # versión de CSS/JS para que Firefox no muestre copias viejas
+V = "22nov6"        # versión de CSS/JS para que Firefox no muestre copias viejas
 
 URL_LUMINA = "https://lumina.optimizo.ai/"
 URL_MEDULA = "https://getmedula.ai/"
@@ -37,6 +37,13 @@ ASSETS = {
     "video/heroe.mp4": REPO / "recursos/video/fabrica/bucle.mp4",
     "video/heroe.jpg": REPO / "recursos/video/fabrica/bucle.jpg",
     "video/heroe-vertical.mp4": REPO / "recursos/video/fabrica/bucle-vertical.mp4",
+    # Lumina real con detección IA (plataforma, cámara de la puerta de despacho; el video de la presentación de la feria)
+    "video/lumina/ia-despacho.mp4": REPO / "recursos/video/lumina-ia/despacho.mp4",
+    "video/lumina/ia-despacho.jpg": REPO / "recursos/video/lumina-ia/despacho.jpg",
+    "descargas/lumina-ficha-tecnica.pdf": REPO / "recursos/fichas/Optimizo-Lumina-ficha-tecnica.pdf",
+    "descargas/medula-ficha-tecnica.pdf": REPO / "recursos/fichas/Optimizo-Medula-ficha-tecnica.pdf",
+    "img/recursos/lumina-ficha.jpg": REPO / "recursos/fichas/lumina-portada.jpg",
+    "img/recursos/medula-ficha.jpg": REPO / "recursos/fichas/medula-portada.jpg",
 }
 for a in ["maria", "claudio", "emilia", "sofia", "steve"]:
     ASSETS[f"img/kaizen/{a}.png"] = PROY / f"kaizen-web/img/agentes/limpio_{a}.png"
@@ -128,7 +135,7 @@ def cabecera(actual):
       <a href="/servicios/"{cur("servicios")}>Servicios</a>
       <a href="/como-trabajamos/"{cur("como")}>Cómo trabajamos</a>
       <a href="/nosotros/"{cur("nosotros")}>Nosotros</a>
-      <a href="/blog/"{cur("blog")}>Blog</a>
+      <a href="/recursos/"{cur("recursos")}>Recursos</a>
       <a href="/contacto/"{cur("contacto")}>Contacto</a>
     </nav>
     <a class="btn btn--tinta btn--chico hdr-cta" href="{DISC}">Agenda tu Discovery</a>
@@ -137,7 +144,7 @@ def cabecera(actual):
 </header>
 <div class="menu" id="menu" hidden>
   <div class="menu-top"><img src="/img/marca/optimizo.svg" alt="Optimizo" width="90" height="28"><button class="menu-x" id="menu-cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav aria-label="Menú"><a href="/soluciones/">Soluciones</a><div class="menu-sol">{mprods}</div><a href="/servicios/">Servicios</a><a href="/como-trabajamos/">Cómo trabajamos</a><a href="/nosotros/">Nosotros</a><a href="/blog/">Blog</a><a href="/contacto/">Contacto</a></nav>
+  <nav aria-label="Menú"><a href="/soluciones/">Soluciones</a><div class="menu-sol">{mprods}</div><a href="/servicios/">Servicios</a><a href="/como-trabajamos/">Cómo trabajamos</a><a href="/nosotros/">Nosotros</a><a href="/recursos/">Recursos</a><a href="/contacto/">Contacto</a></nav>
   <a class="btn btn--tinta" href="{DISC}">Agenda tu Discovery</a>
 </div>'''
 
@@ -151,7 +158,7 @@ def pie():
       <div class="pie-marca"><img src="/img/marca/optimizo-claro.svg" alt="Optimizo" width="103" height="32"><p>Diseñamos superpoderes para tu empresa.</p><a class="btn btn--blanco btn--chico" href="{DISC}">Agenda tu Discovery{FLECHA}</a></div>
       <div><h4>Soluciones</h4><ul>{sols}<li><a href="/soluciones/">Todas las soluciones</a></li></ul></div>
       <div><h4>Servicios</h4><ul>{servs}</ul></div>
-      <div><h4>Optimizo</h4><ul><li><a href="/nosotros/">Nosotros</a></li><li><a href="/como-trabajamos/">Cómo trabajamos</a></li><li><a href="/blog/">Blog</a></li><li><a href="/como-trabajamos/#preguntas">Preguntas</a></li></ul></div>
+      <div><h4>Optimizo</h4><ul><li><a href="/nosotros/">Nosotros</a></li><li><a href="/como-trabajamos/">Cómo trabajamos</a></li><li><a href="/recursos/">Recursos</a></li><li><a href="/como-trabajamos/#preguntas">Preguntas</a></li></ul></div>
       <div><h4>Contacto</h4><ul><li><a href="/contacto/">Agenda tu Discovery</a></li><li><a href="https://wa.me/{WA}" rel="noopener">WhatsApp +56 9 5708 0410</a></li><li><a href="{URL_LUMINA}" rel="noopener">lumina.optimizo.ai</a></li><li><a href="{URL_MEDULA}" rel="noopener">getmedula.ai</a></li></ul></div>
     </div>
     <div class="pie-bajo"><span>© <span id="anio">2026</span> Optimizo. Hecho en Santiago de Chile.</span><span>Inteligencia artificial, software y automatización para empresas.</span></div>
@@ -308,7 +315,7 @@ def tarjetas_soluciones():
   <div class="sol-txt"><span class="eti eti--sin">Agentes de IA · Ventas</span><h3>Superpoderes para tu equipo comercial.</h3><p>Ninguna oportunidad se queda sin seguimiento: agentes que atienden, agendan, siguen y reactivan por WhatsApp, llamada y correo.</p></div>
 </a>'''
     l = f'''<a class="sol rv" style="--d:.08s" href="/soluciones/lumina/" aria-label="Lumina: visión artificial con IA">
-  <div class="sol-media">{video("/video/lumina/trafico.mp4", "/video/lumina/trafico.jpg")}</div>
+  <div class="sol-media">{video("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg")}</div>
   <div class="sol-top"><img class="sol-marca sol-marca--lumina" src="/img/marca/lumina-blanco.svg" alt="Lumina" width="68" height="26"><span class="sol-der"><span class="sol-tipo">Sistema con ingeniería</span><span class="sol-ir">{DIAG}</span></span></div>
   <div class="sol-txt"><span class="eti eti--sin">Visión artificial con IA</span><h3>Convertimos cámaras en decisiones.</h3><p>Detecta riesgos, avisa a tiempo y activa respuestas en tu operación.</p></div>
 </a>'''
@@ -438,7 +445,7 @@ def sec_dos_caminos(con_tiles=True):
     tiles = ""
     if con_tiles:
         tiles = f'''<a class="ar-tile ar-tile--kaizen rv" href="/soluciones/kaizen/"><div class="ar-eq" aria-hidden="true">{"".join(f'<img src="/img/kaizen/{a}.png" alt="" loading="lazy">' for a in ["claudio", "maria", "emilia"])}</div><div class="ar-tt"><img src="/img/marca/kaizen.svg" alt="Kaizen" height="20"><p>Flujos de agentes para tu área comercial</p></div><span class="ar-ir">{DIAG}</span></a>
-      <a class="ar-tile ar-tile--media rv" style="--d:.06s" href="/soluciones/lumina/"><div class="ar-media">{video("/video/lumina/epp.mp4", "/video/lumina/epp.jpg")}</div><div class="ar-tt"><img src="/img/marca/lumina-blanco.svg" alt="Lumina" height="24"><p>Visión artificial para tu operación</p></div><span class="ar-ir">{DIAG}</span></a>
+      <a class="ar-tile ar-tile--media rv" style="--d:.06s" href="/soluciones/lumina/"><div class="ar-media">{video("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg")}</div><div class="ar-tt"><img src="/img/marca/lumina-blanco.svg" alt="Lumina" height="24"><p>Visión artificial para tu operación</p></div><span class="ar-ir">{DIAG}</span></a>
       <a class="ar-tile ar-tile--media rv" style="--d:.12s" href="/soluciones/agentes-de-ia/"><div class="ar-media">{video("/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg")}</div><div class="ar-tt"><b>Agentes de IA</b><p>Un flujo de agentes para cada área</p></div><span class="ar-ir">{DIAG}</span></a>'''
     else:
         tiles = "".join(f'<a class="ar-mini rv" href="{u}"><img src="{i}" alt="" width="22" height="22"><span><b>{n}</b><span>{d}</span></span>{FLECHA}</a>' for n, i, d, u in [
@@ -483,7 +490,7 @@ def paneles():
     """Soluciones en paneles que se abren al pasar (patrón de Neisstech 3.0, con el lenguaje cuadrado de Optimizo)."""
     ps = [
         ("kaizen", "Sistema", "Kaizen", "Agentes de IA que atienden, agendan y siguen a cada cliente por WhatsApp, llamada y correo.", "/soluciones/kaizen/", video("/video/areas/ventas.mp4", "/video/areas/ventas.jpg"), "/img/marca/kaizen-blanco.svg"),
-        ("lumina", "Sistema", "Lumina", "Cámaras con IA que detectan riesgos en tu operación y avisan en el momento.", "/soluciones/lumina/", video("/video/lumina/trafico.mp4", "/video/lumina/trafico.jpg"), "/img/marca/lumina-blanco.svg"),
+        ("lumina", "Sistema", "Lumina", "Cámaras con IA que detectan riesgos en tu operación y avisan en el momento.", "/soluciones/lumina/", video("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg"), "/img/marca/lumina-blanco.svg"),
         ("medula", "Producto", "Medula", "Tu ChatGPT o Claude con memoria y con tus apps. Lo activas tú, gratis.", "/soluciones/medula/", '<div class="pn-medula" aria-hidden="true"><div class="chat-m"><div class="b yo">¿Qué quedé de hacer esta semana?</div><div class="b ia"><small>Claude · con Medula</small>Responder <b>2 correos</b>, entregar <b>el informe</b> el viernes y renovar <b>el dominio</b>.</div></div></div>', "/img/marca/medula.svg"),
         ("agentes", "Sistema", "Agentes de IA", "Un flujo de agentes para cada área: operaciones, logística, finanzas y más.", "/soluciones/agentes-de-ia/", video("/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg"), ""),
     ]
@@ -526,7 +533,6 @@ def p_inicio():
   {cabc("Cómo trabajamos", "Primero entendemos. Después diseñamos. Finalmente, medimos.", "", id_="h-met")}
   {pasos2()}
 </div></section>
-{blog_teaser(nube=True)}
 {cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué quieres mejorar.")}'''
     return pagina("/", "Optimizo · Inteligencia artificial, software y automatización para empresas",
                   "Armamos sistemas con inteligencia artificial para empresas: agentes de IA (Kaizen), visión artificial (Lumina) y memoria para tu IA (Medula). Agenda tu Discovery.",
@@ -603,8 +609,8 @@ def p_lumina():
            ("Acompañar", "Entregamos datos en tiempo real, reportería y observaciones que retroalimentan al equipo e impulsan la mejora continua.")]
     ms = "".join(f'<article class="paso" style="--d:{i*.15:.2f}s"><span class="paso-n">0{i+1}</span><h3 style="margin-top:22px">{t}</h3><p>{d}</p></article>' for i, (t, d) in enumerate(met))
     c = f'''
-<section class="heroe" aria-labelledby="h1">
-  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="/video/lumina/trafico.jpg" aria-hidden="true"><source src="/video/lumina/trafico.mp4" type="video/mp4"></video>
+<section class="heroe heroe--rec" aria-labelledby="h1">
+  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="/video/lumina/ia-despacho.jpg" aria-hidden="true"><source src="/video/lumina/ia-despacho.mp4" type="video/mp4"></video>
   <div class="heroe-velo" aria-hidden="true"></div>
   <div class="wrap heroe-in">
     <div class="marca-sol"><img src="/img/marca/lumina-blanco.svg" alt="Lumina" width="90" height="34"><span class="de">de Optimizo</span></div>
@@ -637,7 +643,7 @@ def p_lumina():
   {vs([("Propósito", "Controlar la productividad de las personas.", "Prevenir riesgos y proteger a las personas."), ("Foco", "La persona.", "El riesgo: los rostros se pixelan."), ("Datos", "Imágenes para otros fines.", "Datos protegidos según la ley.")], "Para vigilar: no", "Con Lumina: sí", "var(--lumina-t)")}
 </div></section>
 {faq("Preguntas", 'Lo que todos nos preguntan <span class="gris">sobre Lumina.</span>', FAQ_LUMINA)}
-{cierre("Convertimos cámaras en decisiones.", "Revisemos tu proyecto y evaluemos la mejor solución para anticipar riesgos y evitar accidentes.", interes="Lumina", media=("/video/lumina/epp.mp4", "/video/lumina/epp.jpg"))}'''
+{cierre("Convertimos cámaras en decisiones.", "Revisemos tu proyecto y evaluemos la mejor solución para anticipar riesgos y evitar accidentes.", interes="Lumina", media=("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg"))}'''
     ld = [faq_ld(FAQ_LUMINA), {"@context": "https://schema.org", "@type": "Service", "name": "Lumina · Visión artificial con IA", "serviceType": "Cámaras con inteligencia artificial para seguridad industrial", "provider": {"@type": "Organization", "name": "Optimizo"}, "areaServed": "CL", "url": DOMINIO + "/soluciones/lumina/"}]
     return pagina("/soluciones/lumina/", "Visión artificial y cámaras con IA para la industria · Lumina de Optimizo",
                   "Lumina convierte cámaras en decisiones: detecta uso de EPP, cercanía persona–vehículo y zonas restringidas, avisa en el momento y deja la evidencia lista.",

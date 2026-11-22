@@ -120,7 +120,7 @@ def teaser(c, sol=None, n=3, nube=False):
         return ""
     cards = "".join(tarjeta(c, a, i=i) for i, a in enumerate(arts))
     return f'''<section class="sec{" sec--nube" if nube else ""}" aria-labelledby="h-blog"><div class="wrap">
-  {c.cabc("Blog", "Guías para llevar la IA a tu operación.", "", f'<a class="btn btn--borde" href="/blog/">Ver todos los artículos</a>', id_="h-blog") if hasattr(c, "cabc") else ""}
+  {c.cabc("Blog", "Guías para llevar la IA a tu operación.", "", f'<a class="btn btn--borde" href="/recursos/">Ver todos los recursos</a>', id_="h-blog") if hasattr(c, "cabc") else ""}
   <div class="posts">{cards}</div>
 </div></section>'''
 
@@ -141,7 +141,7 @@ def pagina_articulo(c, a, todos):
     comp = html.escape(f"{a['titulo']} {abs_url}")
     body = f'''
 <section class="cabeza cabeza--art"><div class="wrap">
-  <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span>{c.e(a["categoria"])}</span></nav>
+  <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><a href="/recursos/">Recursos</a><span>/</span><span>{c.e(a["categoria"])}</span></nav>
   <div class="art-cab">
     <p class="art-meta rv"><span class="chip">{c.e(a["categoria"])}</span><span>{fecha_txt(a["fecha"])}</span><span>{a["min"]} min de lectura</span><span>Por el equipo de Optimizo</span></p>
     <h1 class="t1 art-h1 rv" style="--d:.05s"><span class="eti h1-eti">{c.e(a["busqueda"])}</span>{c.e(a["titulo"])}</h1>
@@ -161,7 +161,7 @@ def pagina_articulo(c, a, todos):
   </article>
 </div></section>
 <section class="sec sec--nube" aria-labelledby="h-sigue"><div class="wrap">
-  {c.cab("Sigue leyendo", "Más guías del blog.", "", f'<a class="enlace" href="/blog/" style="margin-top:4px">Ver todos {c.FLECHA}</a>', id_="h-sigue")}
+  {c.cab("Sigue leyendo", "Más guías del blog.", "", f'<a class="enlace" href="/recursos/" style="margin-top:4px">Ver todos {c.FLECHA}</a>', id_="h-sigue")}
   <div class="posts">{"".join(tarjeta(c, x, i=i) for i, x in enumerate(rel[:3]))}</div>
 </div></section>
 {c.cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué necesitas mejorar y exploramos juntos cómo hacerlo posible.", interes=sol[4])}'''
@@ -170,38 +170,57 @@ def pagina_articulo(c, a, todos):
            "publisher": {"@type": "Organization", "name": "Optimizo", "logo": {"@type": "ImageObject", "url": c.DOMINIO + "/img/marca/optimizo.svg"}}, "keywords": a.get("claves", a["busqueda"])},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Inicio", "item": c.DOMINIO + "/"},
-              {"@type": "ListItem", "position": 2, "name": "Blog", "item": c.DOMINIO + "/blog/"},
+              {"@type": "ListItem", "position": 2, "name": "Recursos", "item": c.DOMINIO + "/recursos/"},
               {"@type": "ListItem", "position": 3, "name": a["titulo"], "item": abs_url}]}]
     if faq:
         ld.append(c.faq_ld(faq))
-    return c.pagina(url, f'{a["titulo"]} · Blog de Optimizo', a["descripcion"], body, "blog", ld=ld, og_img=a["portada"], og_tipo="article")
+    return c.pagina(url, f'{a["titulo"]} · Optimizo', a["descripcion"], body, "recursos", ld=ld, og_img=a["portada"], og_tipo="article")
+
+
+FICHAS = [  # descargables reales: fichas técnicas v2 de Optimizo
+    ("Lumina", "Ficha técnica · PDF · 6 páginas", "Sistema de visión + IA: qué detecta, cómo avisa y cómo se implementa.", "/descargas/lumina-ficha-tecnica.pdf", "/img/recursos/lumina-ficha.jpg"),
+    ("Medula", "Ficha técnica · PDF · 6 páginas", "El sistema nervioso de tu empresa: memoria, apps conectadas y seguridad.", "/descargas/medula-ficha-tecnica.pdf", "/img/recursos/medula-ficha.jpg"),
+]
 
 
 def pagina_indice(c, arts):
+    """/recursos/ (22-nov, pedido de Max: el blog vive en «Recursos», como el Centro de Recursos de Neisstech 3.0)."""
     cats = []
     for a in arts:
         if a["categoria"] not in cats:
             cats.append(a["categoria"])
     chips = '<button class="chip activo" type="button" data-filtro="">Todos</button>' + "".join(f'<button class="chip" type="button" data-filtro="{c.e(k)}">{c.e(k)}</button>' for k in cats)
     dest, resto = arts[0], arts[1:]
+    fichas = "".join(f'''<a class="ficha rv" style="--d:{i*.06:.2f}s" href="{u}" download><div class="ficha-img"><img src="{im}" alt="Portada de la ficha técnica de {n}" loading="lazy" width="636" height="900"></div><div class="ficha-t"><small>{k}</small><h3>{n}</h3><p>{d}</p><span class="enlace">Descargar gratis <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8l4 4 4-4"/></svg></span></div></a>''' for i, (n, k, d, u, im) in enumerate(FICHAS))
     body = f'''
-<section class="cabeza"><div class="wrap">
-  <nav class="migas" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><span>Blog</span></nav>
-  <div class="cabeza-g">
-    <h1 class="t1 rv"><span class="eti h1-eti">Inteligencia artificial para empresas: guías y artículos</span>Guías para llevar la IA a tu operación.</h1>
-    <div class="rv" style="--d:.1s"><p class="lead">Agentes de IA, visión artificial, automatización y memoria para tu IA, explicados en simple y aterrizados a empresas en Chile.</p></div>
+<section class="heroe heroe--rec" aria-labelledby="h1">
+  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="/video/lumina/ia-despacho.jpg" aria-hidden="true"><source src="/video/lumina/ia-despacho.mp4" type="video/mp4"></video>
+  <div class="heroe-velo" aria-hidden="true"></div>
+  <div class="wrap heroe-in">
+    <nav class="migas migas--claro" aria-label="Ruta"><a href="/">Inicio</a><span>/</span><span>Recursos</span></nav>
+    <h1 class="t1" id="h1"><span class="eti eti--claro h1-eti">Guías y recursos de inteligencia artificial para empresas</span>Conocimiento útil para llevar la IA a tu operación.</h1>
+    <div class="heroe-pie"><p class="lead">Guías, fichas técnicas y casos para decidir con más claridad.</p><div class="btns"><a class="btn btn--blanco" href="#biblioteca">Explorar recursos{c.FLECHA}</a></div></div>
   </div>
-</div></section>
-<section class="sec sec--sin" style="padding-top:0"><div class="wrap">
+</section>
+<section class="sec" id="biblioteca" aria-labelledby="h-bib"><div class="wrap">
+  {c.cabc("Biblioteca", "Encuentra la guía que necesitas.", "Agentes de IA, visión artificial, memoria para tu IA y estrategia, en simple.", id_="h-bib")}
   {tarjeta(c, dest, grande=True)}
   <div class="filtros rv" role="group" aria-label="Filtrar por tema">{chips}</div>
   <div class="posts" id="posts">{"".join(tarjeta(c, a, i=i) for i, a in enumerate(resto))}</div>
 </div></section>
-{c.cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué necesitas mejorar y exploramos juntos cómo hacerlo posible.")}'''
-    ld = [{"@context": "https://schema.org", "@type": "Blog", "name": "Blog de Optimizo", "url": c.DOMINIO + "/blog/", "inLanguage": "es-CL",
-           "blogPost": [{"@type": "BlogPosting", "headline": a["titulo"], "url": f"{c.DOMINIO}/blog/{a['slug']}/", "datePublished": a["fecha"]} for a in arts]}]
-    return c.pagina("/blog/", "Blog de Optimizo · Inteligencia artificial, agentes y automatización para empresas",
-                    "Guías sobre agentes de IA, visión artificial, automatización de procesos y memoria para ChatGPT y Claude, aterrizadas a empresas en Chile.", body, "blog", ld=ld)
+<section class="sec sec--nube" id="descargables" aria-labelledby="h-desc"><div class="wrap">
+  {c.cabc("Descargables", "Fichas técnicas para decidir con más claridad.", "", id_="h-desc")}
+  <div class="fichas">{fichas}</div>
+</div></section>
+{c.cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué quieres mejorar.")}'''
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Recursos de Optimizo", "url": c.DOMINIO + "/recursos/", "inLanguage": "es-CL",
+           "hasPart": [{"@type": "BlogPosting", "headline": a["titulo"], "url": f"{c.DOMINIO}/blog/{a['slug']}/", "datePublished": a["fecha"]} for a in arts]}]
+    ruta = c.pagina("/recursos/", "Recursos de Optimizo · Guías de inteligencia artificial, agentes y automatización para empresas",
+                    "Guías sobre agentes de IA, visión artificial, automatización y memoria para ChatGPT y Claude, y fichas técnicas de Lumina y Medula para descargar.", body, "recursos", claro=True, ld=ld)
+    # /blog/ queda como atajo a /recursos/
+    (c.WWW / "blog").mkdir(parents=True, exist_ok=True)
+    (c.WWW / "blog/index.html").write_text('<!doctype html><html lang="es-CL"><head><meta charset="utf-8"><title>Recursos · Optimizo</title><link rel="canonical" href="https://optimizo.ai/recursos/"><meta http-equiv="refresh" content="0; url=/recursos/"><meta name="robots" content="noindex"></head><body><a href="/recursos/">Ir a Recursos</a></body></html>', encoding="utf-8")
+    return ruta
 
 
 def paginas(c):
