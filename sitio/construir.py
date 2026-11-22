@@ -76,6 +76,22 @@ for _n, _f, _w in CLIENTES:
     ASSETS[f"img/clientes/c/{_f}.webp"] = PROY / f"neisstech-web/sitio/img/clientes/color2/{_f}.webp"
 
 
+FUTURO = REPO / "recursos/video/futuro"
+
+
+def vfut(n, mp4, jpg):
+    """Video futurista (renders con IA, 22-nov) si ya está en recursos/video/futuro/; si no, el actual."""
+    src = FUTURO / f"{n}.mp4"
+    if not src.exists():
+        return (mp4, jpg)
+    for ext in ("mp4", "jpg"):
+        d = WWW / f"video/futuro/{n}.{ext}"; d.parent.mkdir(parents=True, exist_ok=True)
+        o = FUTURO / f"{n}.{ext}"
+        if o.exists() and (not d.exists() or d.stat().st_size != o.stat().st_size):
+            shutil.copy2(o, d)
+    return (f"/video/futuro/{n}.mp4", f"/video/futuro/{n}.jpg")
+
+
 def copiar_assets():
     for dst, src in ASSETS.items():
         d = WWW / dst
@@ -224,8 +240,10 @@ def faq_ld(items):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in items]}
 
 
-def cierre(titulo, lead, chico="", interes="", media=("/video/heroe.mp4", "/video/heroe.jpg"), extra=""):
+def cierre(titulo, lead, chico="", interes="", media="defecto", extra=""):
     """Cierre en panel con video (22-nov, como el «Conversemos» de Neisstech 3.0)."""
+    if media == "defecto":
+        media = vfut("06-amanecer-drones", "/video/heroe.mp4", "/video/heroe.jpg")
     href = DISC + (f"?interes={interes}" if interes else "")
     return f'''<section class="sec cierre2" aria-labelledby="h-cierre"><div class="wrap">
   <div class="cierre2-in{"" if media else " cierre2-in--medula"}">
@@ -489,10 +507,10 @@ def cabc(eti, titulo, lead="", extra="", id_=""):
 def paneles():
     """Soluciones en paneles que se abren al pasar (patrón de Neisstech 3.0, con el lenguaje cuadrado de Optimizo)."""
     ps = [
-        ("kaizen", "Sistema", "Kaizen", "Agentes de IA que atienden, agendan y siguen a cada cliente por WhatsApp, llamada y correo.", "/soluciones/kaizen/", video("/video/areas/ventas.mp4", "/video/areas/ventas.jpg"), "/img/marca/kaizen-blanco.svg"),
+        ("kaizen", "Sistema", "Kaizen", "Agentes de IA que atienden, agendan y siguen a cada cliente por WhatsApp, llamada y correo.", "/soluciones/kaizen/", video(*vfut("02-robot-atiende", "/video/areas/ventas.mp4", "/video/areas/ventas.jpg")), "/img/marca/kaizen-blanco.svg"),
         ("lumina", "Sistema", "Lumina", "Cámaras con IA que detectan riesgos en tu operación y avisan en el momento.", "/soluciones/lumina/", video("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg"), "/img/marca/lumina-blanco.svg"),
         ("medula", "Producto", "Medula", "Tu ChatGPT o Claude con memoria y con tus apps. Lo activas tú, gratis.", "/soluciones/medula/", '<div class="pn-medula" aria-hidden="true"><div class="chat-m"><div class="b yo">¿Qué quedé de hacer esta semana?</div><div class="b ia"><small>Claude · con Medula</small>Responder <b>2 correos</b>, entregar <b>el informe</b> el viernes y renovar <b>el dominio</b>.</div></div></div>', "/img/marca/medula.svg"),
-        ("agentes", "Sistema", "Agentes de IA", "Un flujo de agentes para cada área: operaciones, logística, finanzas y más.", "/soluciones/agentes-de-ia/", video("/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg"), ""),
+        ("agentes", "Sistema", "Agentes de IA", "Un flujo de agentes para cada área: operaciones, logística, finanzas y más.", "/soluciones/agentes-de-ia/", video(*vfut("03-fabrica-autonoma", "/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg")), ""),
     ]
     li = "".join(f'''<li class="pn pn--{k}{" abierto" if i == 0 else ""}"><a href="{u}"><div class="pn-media">{m}</div><span class="pn-n">0{i+1}</span><span class="pn-tipo">{"Producto · lo activas tú" if t == "Producto" else "Sistema a la medida"}</span><span class="pn-ir">{DIAG}</span><div class="pn-txt">{f'<img class="pn-logo" src="{lg}" alt="{n}" height="26">' if lg else f'<b class="pn-t">{n}</b>'}<p>{d}</p></div></a></li>''' for i, (k, t, n, d, u, m, lg) in enumerate(ps))
     return f'<ul class="pns rv" data-paneles>{li}</ul>'
@@ -507,9 +525,11 @@ def pasos2():
 
 
 def p_inicio():
+    HV = vfut("01-ciudad-drones", "/video/heroe.mp4", "/video/heroe.jpg")
+    HVV = vfut("01-ciudad-drones-9x16", "/video/heroe-vertical.mp4" if HV[0] == "/video/heroe.mp4" else HV[0], HV[1])
     c = f'''
 <section class="heroe" aria-labelledby="h1">
-  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="/video/heroe.jpg" aria-hidden="true"><source src="/video/heroe-vertical.mp4" type="video/mp4" media="(max-width: 640px)"><source src="/video/heroe.mp4" type="video/mp4"></video>
+  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="{HV[1]}" aria-hidden="true"><source src="{HVV[0]}" type="video/mp4" media="(max-width: 640px)"><source src="{HV[0]}" type="video/mp4"></video>
   <div class="heroe-velo" aria-hidden="true"></div>
   <div class="wrap heroe-in">
     <h1 class="t1" id="h1"><span class="eti eti--claro h1-eti">Inteligencia artificial, software y automatización para empresas</span>Diseñamos superpoderes para tu <span class="palabra-viva" data-palabras="empresa|operación|equipo|industria">empresa</span><span class="cursor" aria-hidden="true"></span></h1>
@@ -785,8 +805,8 @@ def p_agentes():
 
 
 def p_servicios():
-    media = {"inteligencia-artificial": ("/video/areas/gerencia.mp4", "/video/areas/gerencia.jpg"), "software": ("/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg"),
-             "automatizacion": ("/video/areas/finanzas.mp4", "/video/areas/finanzas.jpg")}
+    media = {"inteligencia-artificial": vfut("05-sala-de-control", "/video/areas/gerencia.mp4", "/video/areas/gerencia.jpg"), "software": vfut("04-memoria-red", "/video/areas/operaciones.mp4", "/video/areas/operaciones.jpg"),
+             "automatizacion": vfut("03-fabrica-autonoma", "/video/areas/finanzas.mp4", "/video/areas/finanzas.jpg")}
     rel = {"inteligencia-artificial": ["lumina", "medula"], "software": ["medula"], "automatizacion": ["kaizen", "auto"]}
     filas = "".join(f'''<article class="srv{" srv--inv" if i % 2 else ""}" id="{k}"><div class="srv-media rv">{video(*media[k])}</div>
   <div class="srv-txt rv" style="--d:.08s"><span class="paso2-n">0{i+1}</span><h2 class="t2">{t}</h2><p class="lead">{d}</p><p class="srv-remate">{r}</p><div class="area-sols">{chips_sol(rel[k])}</div></div></article>''' for i, (k, t, d, r) in enumerate(CAPACIDADES))
@@ -837,7 +857,7 @@ def p_nosotros():
     <div class="rv" style="--d:.1s"><p class="lead">Impulsamos la transformación digital de las empresas con sistemas que optimizan procesos, potencian equipos y agilizan decisiones.</p></div>
   </div>
 </div></section>
-<section class="sec sec--sin" style="padding-top:0"><div class="wrap"><div class="banda-v rv">{video("/video/heroe.mp4", "/video/heroe.jpg")}</div></div></section>
+<section class="sec sec--sin" style="padding-top:0"><div class="wrap"><div class="banda-v rv">{video(*vfut("05-sala-de-control", "/video/heroe.mp4", "/video/heroe.jpg"))}</div></div></section>
 <section class="sec por" aria-labelledby="h-por"><div class="wrap por-in">
   <div class="por-t"><span class="eti rv">Lo que nos mueve</span><h2 class="t-por" id="h-por" data-encender>No desarrollamos tecnología por desarrollar. Diseñamos capacidades que ayudan a las empresas a trabajar mejor.</h2></div>
   <div class="por-d rv" style="--d:.1s"><p class="lead">Somos un equipo de Santiago de Chile que une inteligencia artificial, software y automatización en sistemas para la operación.</p>{btn("Ver soluciones", "/soluciones/", "btn--borde")}</div>
