@@ -1,0 +1,11 @@
+CONCEPT: "we design superpowers for your operation" — a sculpted hand offers the Optimizo symbol to the viewer like a gift of power. Calm, confident, premium.
+SUBJECT & ACTION: one matte white clay/porcelain sculpted hand (exact same material, color and finish as the hands in reference image 1) rises from the bottom edge, palm up, fingers relaxed, holding above the palm a floating 3D version of the logo in reference image 2: a thick glossy disc/torus with a round hole slightly off-center, colored with a smooth gradient from light mint #8ED3C8 (left) to deep teal #387E80 (right), plus a small separate glossy sphere of the same gradient floating at its upper-left, separated by a clean gap. The disc floats 3–4 cm above the palm, casting a soft shadow on it. The hole and the small sphere must read clearly from the front (disc faces the camera, max 15° tilt).
+SET & PROPS: seamless flat studio backdrop in very light mint #EAF5F3, perfectly even, no curves, no props.
+COMPOSITION: horizontal 3:2. Hand and logo in the right 50% of the frame, logo at about 40% height; the hand enters from the bottom edge (wrist cut by the frame). Left 50% completely empty flat backdrop (headline goes there). Generous margin above the logo.
+CAMERA: 85 mm, f/8, slightly low angle (5°), front.
+LIGHTING: soft large key from top left 5600 K, gentle rim on the right edge of the hand, soft contact shadow, contrast 3:1, glossy specular highlights on the disc.
+COLOR GRADE: white sculpture + mint/teal only, clean premium product-render grade, match reference image 1.
+TEXTURE & REALISM: porcelain micro texture on the hand, glossy enamel on the logo, photographic 3D render.
+REFERENCES: Image 1 = hand material, finish and light only (do not copy its pose or tile). Image 2 = exact logo shape to build in 3D (disc with off-center hole + small sphere top-left).
+NEGATIVES: no text, letters, numbers, logos other than the 3D symbol, no UI, no extra fingers, no deformed hands, no glass, no hologram, no particles, no dark background.
+OUTPUT: 1536x1024 horizontal, photographic 3D render.

@@ -115,5 +115,16 @@
     $$("#posts .post").forEach((p) => { p.hidden = !!k && p.dataset.cat !== k; if (!p.hidden) p.classList.add("visto"); });
   }));
 
+  // v4: profundidad suave al hacer scroll (--p de -1 a 1 según dónde está el elemento en la pantalla)
+  const prof = $$("[data-p]");
+  if (prof.length && !quieto) {
+    let raf = 0;
+    const pinta = () => { raf = 0; const h = innerHeight;
+      prof.forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > h + 200) return;
+        const c = (r.top + r.height / 2 - h / 2) / (h / 2 + r.height / 2); el.style.setProperty("--p", Math.max(-1, Math.min(1, c)).toFixed(3)); }); };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(pinta); }, { passive: true });
+    pinta();
+  }
+
   const y = $("#anio"); if (y) y.textContent = new Date().getFullYear();
 })();

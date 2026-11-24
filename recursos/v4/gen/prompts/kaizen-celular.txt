@@ -1,0 +1,11 @@
+CONCEPT: no customer left without an answer: a hand holds a phone where an AI sales agent is answering a customer on a WhatsApp-style chat and booking a meeting.
+SUBJECT & ACTION: one matte white clay/porcelain sculpted hand (same material as the hands in reference image 1) enters from the bottom-right edge holding a modern black smartphone upright, screen facing the camera (max 10° tilt). On the screen, a clean WhatsApp-style chat in Spanish with a light beige chat background: an incoming grey-white bubble "Hola, ¿tienen disponibilidad esta semana?", an outgoing light-green bubble "¡Hola! Sí, te agendé el jueves a las 10:30. ¿Te sirve?", and a small calendar confirmation card "Reunión · jueves 10:30 ✓". Header shows a round teal avatar and the name "María · Ventas". Text must be sharp and correctly spelled.
+SET & PROPS: seamless flat studio backdrop in deep teal #387E80, perfectly even.
+COMPOSITION: horizontal 3:2. Hand and phone in the right 45% of the frame, phone centered vertically, its top at 12% from the top edge. Left 55% empty backdrop.
+CAMERA: 85 mm, f/8, front, eye level with the screen.
+LIGHTING: soft key from top left 5600 K, gentle rim, soft shadow on the backdrop, contrast 3:1, screen bright and readable.
+COLOR GRADE: white sculpture + deep teal + the screen colors, clean premium render, match reference image 1.
+TEXTURE & REALISM: porcelain hand, realistic phone glass and aluminium, photographic 3D render.
+REFERENCES: Image 1 = hand material, finish and light only.
+NEGATIVES: no WhatsApp logo, no brand logos, no extra text outside the screen, no extra fingers, no deformed hands, no glass hologram.
+OUTPUT: 1536x1024 horizontal, photographic 3D render.

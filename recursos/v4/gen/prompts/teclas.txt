@@ -1,0 +1,11 @@
+CONCEPT: the daily pain of copying data from one system to another: two giant keyboard keys, Command-C and Command-V, as monumental objects. Simple, instantly readable, a little ironic.
+SUBJECT & ACTION: two oversized white glossy keyboard keycaps (like Apple Magic Keyboard keys, thick, rounded square, 2 cm tall walls) standing on a flat surface. Left key shows the ⌘ symbol small at top-left and a large letter "C" at bottom-right; right key the same with "V". Keys are dark charcoal-printed (#0F2A33) glyphs only. The left key is slightly pressed down, the right key slightly tilted toward the camera as if about to be pressed. Soft mint #59BDB1 under-glow at their base.
+SET & PROPS: seamless flat studio backdrop in very light mint #EAF5F3, no props.
+COMPOSITION: horizontal 3:2. Both keys in the right 55% of the frame, left key a bit lower and closer; left 45% empty backdrop. Camera slightly above, 25° down.
+CAMERA: 70 mm, f/8.
+LIGHTING: soft key from top left 5600 K, soft contact shadows, subtle rim, contrast 3:1.
+COLOR GRADE: white + mint only, clean premium product render, match reference image 1 material quality.
+TEXTURE & REALISM: glossy keycap plastic with micro texture, crisp printed glyphs, photographic 3D render.
+REFERENCES: Image 1 = material quality, background color family and light only.
+NEGATIVES: no other text or letters besides ⌘, C and V; no logos, no keyboard, no hands, no UI, no dark background.
+OUTPUT: 1536x1024 horizontal, photographic 3D render.

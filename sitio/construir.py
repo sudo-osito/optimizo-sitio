@@ -15,7 +15,7 @@ REPO = RAIZ.parent
 PROY = REPO.parent
 DOMINIO = "https://optimizo.ai"
 WA = "56957080410"  # WhatsApp de Optimizo (el mismo del sitio de Lumina)
-V = "22nov6"        # versión de CSS/JS para que Firefox no muestre copias viejas
+V = "24nov1"        # versión de CSS/JS para que Firefox no muestre copias viejas
 
 URL_LUMINA = "https://lumina.optimizo.ai/"
 URL_MEDULA = "https://getmedula.ai/"
@@ -524,39 +524,117 @@ def pasos2():
     return '<ol class="pasos2" data-ruta>' + "".join(f'<li class="paso2 rv" style="--d:{i*.08:.2f}s"><span class="paso2-n">0{i+1}</span><h3>{t}</h3><p>{d}</p></li>' for i, (t, d) in enumerate(PASOS2)) + '</ol>'
 
 
-def p_inicio():
-    HV = vfut("01-ciudad-drones", "/video/heroe.mp4", "/video/heroe.jpg")
-    HVV = vfut("01-ciudad-drones-9x16", "/video/heroe-vertical.mp4" if HV[0] == "/video/heroe.mp4" else HV[0], HV[1])
-    c = f'''
-<section class="heroe" aria-labelledby="h1">
-  <video class="heroe-media" autoplay muted loop playsinline preload="auto" poster="{HV[1]}" aria-hidden="true"><source src="{HVV[0]}" type="video/mp4" media="(max-width: 640px)"><source src="{HV[0]}" type="video/mp4"></video>
-  <div class="heroe-velo" aria-hidden="true"></div>
-  <div class="wrap heroe-in">
-    <h1 class="t1" id="h1"><span class="eti eti--claro h1-eti">Inteligencia artificial, software y automatización para empresas</span>Diseñamos superpoderes para tu <span class="palabra-viva" data-palabras="empresa|operación|equipo|industria">empresa</span><span class="cursor" aria-hidden="true"></span></h1>
-    <div class="heroe-pie">
-      <p class="lead">Sistemas con inteligencia artificial que optimizan tus procesos, potencian a tu equipo y agilizan cada decisión.</p>
-      <div class="btns">{btn("Agenda tu Discovery", clase="btn--blanco")}<a class="btn btn--borde-claro" href="/soluciones/">Explorar soluciones{FLECHA}</a></div>
+# ───────────── v4 (24-nov): el mismo lenguaje visual que Max aprobó en redes ─────────────
+# Campos de color de marca a sangre + objeto héroe de clay recortado + marcador detrás de palabras clave +
+# rótulos mono + interfaz real. Base de trabajo: vault Trabajo → 40-aprendizajes/web/web-hub.md
+def mk(t):
+    """Marcador de Optimizo: el bloque de color que se pinta detrás de las palabras clave (firma del sitio)."""
+    return f'<mark class="mk">{t}</mark>'
+
+
+def h4_chip(clase, logo, rotulo, texto, estilo=""):
+    return f'<div class="h4-chip h4-chip--{clase}" style="{estilo}"><img src="{logo}" alt="" width="22" height="22"><div><small>{rotulo}</small><p>{texto}</p></div></div>'
+
+
+def h4_heroe():
+    chips = (h4_chip("kaizen", "/img/herr/whatsapp.svg", "Kaizen · WhatsApp", "Te agendé el jueves a las 10:30 ✓", "--x:-6%;--y:16%;--r:-3deg;--k:.9")
+             + h4_chip("lumina", "/img/marca/lumina-iso.svg", "Lumina · Cam 04", "Persona en zona de grúa. Aviso enviado.", "--x:62%;--y:58%;--r:2deg;--k:1.15")
+             + h4_chip("medula", "/img/herr/claude.svg", "Claude · con Medula", "Te quedan 2 correos y el informe del viernes.", "--x:-2%;--y:76%;--r:-1deg;--k:.75"))
+    return f'''
+<section class="h4" aria-labelledby="h1">
+  <div class="wrap h4-in">
+    <div class="h4-txt">
+      <span class="eti rv">Inteligencia artificial para empresas · Chile</span>
+      <h1 class="h4-t rv" id="h1" style="--d:.05s">Diseñamos {mk("superpoderes")} para tu operación.</h1>
+      <p class="lead rv" style="--d:.12s">Optimizo arma sistemas con inteligencia artificial para empresas: agentes que venden y atienden, cámaras que detectan riesgos y memoria para tu IA.</p>
+      <div class="btns rv" style="--d:.18s">{btn("Agenda tu Discovery")}<a class="btn btn--borde" href="/soluciones/">Ver soluciones{FLECHA}</a></div>
+    </div>
+    <div class="h4-arte" aria-hidden="true" data-p>
+      <span class="h4-gigante">IA</span>
+      <img class="h4-mano" src="/img/v4/hero-mano.avif" alt="" width="714" height="865" fetchpriority="high">
+      {chips}
     </div>
   </div>
-</section>
+</section>'''
+
+
+def sec_dolor():
+    return f'''
+<section class="sec dolor" aria-labelledby="h-dolor"><div class="wrap dolor-in">
+  <div class="dolor-txt">
+    <span class="eti rv">El desafío</span>
+    <h2 class="t2 rv" id="h-dolor" style="--d:.05s">Tu equipo pasa el día {mk("copiando datos")} de un sistema a otro.</h2>
+    <p class="lead rv" style="--d:.1s">Planillas, WhatsApp, correos y el ERP no se hablan. Nosotros los conectamos y ponemos a la IA a hacer lo repetitivo.</p>
+    <p class="dolor-mono rv" style="--d:.15s" aria-hidden="true">Copiar · pegar · repetir</p>
+  </div>
+  <div class="dolor-arte" aria-hidden="true" data-p><img src="/img/v4/teclas.avif" alt="" width="873" height="521" loading="lazy"></div>
+</div></section>'''
+
+
+CAPITULOS = [  # clave, rótulo, logo, titular, bajada, enlace, texto del enlace, arte
+    ("kaizen", "Sistema a la medida", "/img/marca/kaizen-blanco.svg", f'Ningún cliente {mk("sin respuesta.")}',
+     "Agentes de IA que atienden, agendan y siguen a cada cliente por WhatsApp, llamada y correo, conectados a tu CRM.",
+     "/soluciones/kaizen/", "Conoce Kaizen",
+     '<span class="cap-gigante">24/7</span><img class="cap-img cap-img--kaizen" src="/img/v4/kaizen-celular.avif" alt="" width="707" height="931" loading="lazy">'),
+    ("lumina", "Sistema a la medida", "/img/marca/lumina-sobre-naranjo.svg", f'Tus cámaras lo graban todo. {mk("Pero nadie lo está mirando.")}',
+     "Lumina detecta personas, vehículos y zonas de riesgo en tus cámaras y avisa en el momento.",
+     "/soluciones/lumina/", "Conoce Lumina",
+     f'<div class="cap-visor"><span class="cap-rec">● REC · CAM 04 · DESPACHO</span>{video("/video/lumina/ia-despacho.mp4", "/video/lumina/ia-despacho.jpg")}<i class="v1"></i><i class="v2"></i><i class="v3"></i><i class="v4"></i></div><img class="cap-img cap-img--lumina" src="/img/v4/lumina-camara.avif" alt="" width="900" height="855" loading="lazy">'),
+    ("medula", "Producto · lo activas tú", "/img/marca/medula-blanco.svg", f'Tu IA, con {mk("la memoria de tu empresa.")}',
+     "Medula conecta ChatGPT o Claude a tus correos, documentos y apps. Lo activas tú, gratis.",
+     "/soluciones/medula/", "Conoce Medula",
+     '<span class="cap-gigante">+170</span><img class="cap-img cap-img--medula" src="/img/v4/medula-mano.avif" alt="" width="889" height="881" loading="lazy">'),
+    ("agentes", "Sistema a la medida", "", f'Un agente para {mk("cada área")} de tu empresa.',
+     "Operaciones, logística, finanzas y personas: flujos de agentes conectados a los sistemas que ya usas.",
+     "/soluciones/agentes-de-ia/", "Conoce Agentes de IA",
+     '<div class="cap-pase"><img class="cap-img cap-img--agentes" src="/img/v4/agentes-manos.avif" alt="" width="1000" height="369" loading="lazy"><img class="cap-ficha" src="/img/herr/excel.svg" alt="" width="64" height="64"></div>'),
+]
+
+
+def capitulos():
+    n = len(CAPITULOS)
+    arts = "".join(f'''<article class="ch ch--{k}" aria-labelledby="h-cap-{k}"><div class="wrap cap-in">
+    <div class="cap-txt">
+      <p class="cap-rot"><span>0{i+1} / 0{n}</span><span>{rot}</span></p>
+      {f'<img class="cap-logo" src="{lg}" alt="{k.capitalize()}" height="34">' if lg else '<p class="cap-logo-t">Agentes de IA</p>'}
+      <h2 class="cap-t rv" id="h-cap-{k}">{t}</h2>
+      <p class="cap-lead">{d}</p>
+      <a class="btn btn--cap" href="{u}">{ut}{FLECHA}</a>
+    </div>
+    <div class="cap-arte" aria-hidden="true" data-p>{arte}</div>
+  </div></article>''' for i, (k, rot, lg, t, d, u, ut, arte) in enumerate(CAPITULOS))
+    return f'<section class="chs" id="soluciones" aria-label="Soluciones">{arts}</section>'
+
+
+def cierre4(titulo, lead, interes=""):
+    """Cierre v4: campo menta a sangre y la mano que presiona el botón (el «sí» del Discovery)."""
+    href = DISC + (f"?interes={interes}" if interes else "")
+    return f'''<section class="c4" aria-labelledby="h-cierre">
+  <div class="wrap c4-in"><div class="c4-txt">
+    <span class="eti rv">Conversemos</span>
+    <h2 class="c4-t rv" id="h-cierre" style="--d:.05s">{titulo}</h2>
+    <p class="lead rv" style="--d:.1s">{lead}</p>
+    <div class="btns rv" style="--d:.15s">{btn("Agenda tu Discovery", href)}</div>
+  </div></div>
+  <img class="c4-img" src="/img/v4/cierre-boton.avif" alt="" width="900" height="755" loading="lazy" aria-hidden="true" data-p>
+</section>'''
+
+
+def p_inicio():
+    c = f'''
+{h4_heroe()}
 {clientes(compacto=True)}
-<section class="sec por" aria-labelledby="h-por"><div class="wrap por-in">
-  <div class="por-t"><span class="eti rv">Lo que hacemos</span><h2 class="t-por" id="h-por" data-encender>Armamos sistemas con inteligencia artificial que trabajan dentro de tu operación.</h2></div>
-  <div class="por-d rv" style="--d:.1s"><p class="lead">Agentes, cámaras, software y automatización, conectados a las herramientas que ya usas. Partimos por entender tu operación, no por la tecnología.</p>{btn("Cómo trabajamos", "/como-trabajamos/")}</div>
-</div></section>
-<section class="sec sec--nube" id="soluciones" aria-labelledby="h-sol"><div class="wrap">
-  {cabc("Soluciones", "Un sistema para cada desafío.", "Los diseñamos contigo o los activas tú. Tú eliges por dónde empezar.", f'<a class="btn btn--tinta" href="/soluciones/">Ver todas</a>', id_="h-sol")}
-  {paneles()}
-</div></section>
+{sec_dolor()}
+{capitulos()}
 {herramientas("Se conecta con lo que tu empresa ya usa.", "WhatsApp, tu CRM, tu ERP, tus planillas y más de 170 aplicaciones.")}
 <section class="sec" id="metodo" aria-labelledby="h-met"><div class="wrap">
-  {cabc("Cómo trabajamos", "Primero entendemos. Después diseñamos. Finalmente, medimos.", "", id_="h-met")}
+  {cabc("Cómo trabajamos", f"Primero entendemos. Después diseñamos. Finalmente, {mk('medimos.')}", "", id_="h-met")}
   {pasos2()}
 </div></section>
-{cierre("¿Qué podríamos optimizar en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué quieres mejorar.")}'''
-    return pagina("/", "Optimizo · Inteligencia artificial, software y automatización para empresas",
+{cierre4("¿Qué podríamos " + mk("optimizar") + " en tu empresa?", "No necesitas llegar con la solución definida. Cuéntanos qué quieres mejorar.")}'''
+    return pagina("/", "Inteligencia artificial para empresas en Chile · Optimizo",
                   "Armamos sistemas con inteligencia artificial para empresas: agentes de IA (Kaizen), visión artificial (Lumina) y memoria para tu IA (Medula). Agenda tu Discovery.",
-                  c, "inicio", claro=True)
+                  c, "inicio")
 
 
 def p_soluciones():
