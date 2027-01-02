@@ -1,0 +1,87 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Inter;src:url(inter-opsz.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1584px;height:396px;overflow:hidden;background:#FFFFFF;font-family:Inter}
+/* la foto de perfil tapa abajo a la izquierda (x≈50–380 desde y≈200, medido en el perfil real de Max): los logos van
+   arriba, centrados en y≈118, a la altura del logo de Optimizo */
+.card{position:absolute;top:0;height:396px;overflow:hidden}
+.medula{left:0;width:540px}
+.medula canvas{position:absolute;inset:0;width:100%;height:100%}
+.medula .c{position:absolute;left:0;right:0;top:0;height:236px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff}
+.medula img{width:300px;filter:brightness(0) invert(1)}
+.lumina{left:540px;width:460px;background:#EC6D27}
+.lumina .luz{position:absolute;inset:0;background:radial-gradient(260px 220px at 50% 108%,#EC6D27cc,#EC6D2733 55%,transparent 80%),radial-gradient(180px 140px at 85% -10%,#F5A06A33,transparent 70%)}
+.lumina .c{position:absolute;left:0;right:0;top:0;height:236px;display:flex;align-items:center;justify-content:center}
+.llogo{width:300px}.lumina .sim{height:92px}.lumina .pal{height:30px;filter:brightness(0) invert(1)}
+.bajada{font-weight:600;font-size:21px;letter-spacing:-.015em;text-align:center;line-height:1.25}
+.medula .bajada{text-shadow:0 1px 12px #243d7a88}
+.lumina .bajada{color:#FDEEE4}
+.r{position:absolute;right:72px;top:50%;transform:translateY(-50%);text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.r img{width:210px;margin-bottom:26px}
+h1{font-weight:700;font-size:44px;line-height:1.05;letter-spacing:-.035em;color:#26405B;white-space:nowrap}
+h1 em{font-style:normal;color:#387E80}
+.pie{margin-top:22px;display:flex;gap:14px;align-items:center;font-weight:600;font-size:16px;color:#424E4E}
+.tag{letter-spacing:.04em;text-transform:uppercase}
+.sep{width:5px;height:5px;border-radius:50%;background:#59BDB1}
+</style>
+<div class="card medula"><canvas id=aura></canvas><div class=c><img src="medula-completo.svg"></div></div>
+<div class="card lumina"><div class=c><img class=llogo src="lumina-logo-blanco.svg"></div></div>
+<div class=r><img src="optimizo-logo.svg"><h1>Diseñamos superpoderes<br>para <em>tu empresa</em></h1>
+<div class=pie><span class=tag>IA · Software · Automatización</span><span class=sep></span><span>optimizo.ai</span></div></div>
+<script>
+// aura de Médula: los mismos shaders de medula-onepage/medula.js, un solo cuadro quieto
+const AURA_V = "attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }";
+const RUIDO = `vec3 permute(vec3 x){return mod(((x*34.0)+1.0)*x,289.0);}
+float snoise(vec2 v){const vec4 C=vec4(0.211324865405187,0.366025403784439,-0.577350269189626,0.024390243902439);vec2 i=floor(v+dot(v,C.yy));vec2 x0=v-i+dot(i,C.xx);vec2 i1=(x0.x>x0.y)?vec2(1.0,0.0):vec2(0.0,1.0);vec4 x12=x0.xyxy+C.xxzz;x12.xy-=i1;i=mod(i,289.0);vec3 p=permute(permute(i.y+vec3(0.0,i1.y,1.0))+i.x+vec3(0.0,i1.x,1.0));vec3 m=max(0.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.0);m=m*m;m=m*m;vec3 x=2.0*fract(p*C.www)-1.0;vec3 h=abs(x)-0.5;vec3 ox=floor(x+0.5);vec3 a0=x-ox;m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);vec3 g;g.x=a0.x*x0.x+h.x*x0.y;g.yz=a0.yz*x12.xz+h.yz*x12.yw;return 130.0*dot(m,g);}
+float fbm(vec2 p){float s=0.0,a=0.5;for(int i=0;i<3;i++){s+=a*snoise(p);p*=2.02;a*=0.5;}return s;}`;
+const CAMPO_F = `precision highp float; varying vec2 vUv; uniform float uTiempo, uScroll, uAspecto, uFuerza, uIntensidad, uRadio; uniform vec2 uPuntero, uCentro; ${RUIDO}
+void main(){
+  float aspecto = uAspecto; vec2 p = vec2(vUv.x * aspecto, vUv.y); float t = uTiempo * 0.045;
+  vec2 dp = p - vec2(uPuntero.x * aspecto, uPuntero.y); float cerca = exp(-dot(dp, dp) * 7.0) * uFuerza; p += normalize(dp + 1e-4) * cerca * 0.06;
+  vec2 q = vec2(fbm(p * 0.55 + vec2(0.0, t)), fbm(p * 0.55 + vec2(5.2, -t * 0.8)));
+  vec2 r = vec2(fbm(p * 0.5 + 1.1 * q + vec2(1.7 - t * 0.6, 9.2 + uScroll * 0.3)), fbm(p * 0.5 + 1.1 * q + vec2(8.3, 2.8 + t * 0.5)));
+  float campo = fbm(p * 0.42 + 0.9 * r);
+  vec2 centro = vec2(uCentro.x * aspecto + 0.08 * sin(t * 1.2), uCentro.y - 0.06 * sin(uScroll * 0.9));
+  float masa = 1.0 - smoothstep(0.0, uRadio, length((vec2(vUv.x * aspecto, vUv.y) - centro) * vec2(0.8, 1.05)));
+  float d = clamp((masa * 1.3 + campo * 0.32 - 0.1) * uIntensidad, 0.0, 1.0);
+  vec2 flujo = 1.1 * q + 0.9 * r + vec2(t * 1.5, uScroll * 0.6);
+  gl_FragColor = vec4(d, flujo, 1.0);
+}`;
+const PUNTOS_F = `precision highp float; varying vec2 vUv; uniform sampler2D uCampo; uniform float uPuntillismo, uTamPunto, uArrastre, uPixel;
+uniform vec3 uNucleo, uMedula, uImpulso, uAire, uBruma, uHielo;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 degradado(float d){ vec3 col = vec3(1.0); col = mix(col, uHielo, smoothstep(0.0, 0.12, d)); col = mix(col, uBruma, smoothstep(0.1, 0.36, d)); col = mix(col, uAire, smoothstep(0.26, 0.54, d)); col = mix(col, uImpulso, smoothstep(0.44, 0.72, d)); col = mix(col, uMedula, smoothstep(0.6, 0.85, d)); col = mix(col, uNucleo, smoothstep(0.76, 1.0, d)); return col; }
+void main(){
+  vec4 c = texture2D(uCampo, vUv); float d = c.r; vec2 flujo = c.gb;
+  float celda = max(1.0, uTamPunto * uPixel); vec2 coord = gl_FragCoord.xy / celda + flujo * uArrastre;
+  float umbral = hash(floor(coord)) - 0.5; float amplitud = uPuntillismo * (0.1 + 0.16 * smoothstep(0.0, 0.25, d));
+  gl_FragColor = vec4(degradado(clamp(d + umbral * amplitud, 0.0, 1.0)), 1.0);
+}`;
+const AZULES = { uNucleo: "#243d7a", uMedula: "#34529d", uImpulso: "#4466b4", uAire: "#8299d2", uBruma: "#cdd6ee", uHielo: "#f2f4fa" };
+
+const hexA = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255);
+(function(){
+  const cv = document.getElementById('aura'), dpr = devicePixelRatio || 1;
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); cv.width = w; cv.height = h;
+  const gl = cv.getContext('webgl2', {antialias:false, preserveDrawingBuffer:true});
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) { cv.style.background = 'radial-gradient(60% 70% at 50% 40%, #34529d, #8299d2 45%, #cdd6ee 70%, #fff)'; window.LISTO = 'fallback'; return; }
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+  const prog = (f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, AURA_V)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); return p; };
+  const pc = prog(CAMPO_F), pp = prog(PUNTOS_F), U = (p, n) => gl.getUniformLocation(p, n);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const cw = w >> 1, ch = h >> 1, tex = gl.createTexture(), fbo = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, cw, ch, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.viewport(0, 0, cw, ch); gl.useProgram(pc);
+  gl.uniform1f(U(pc,'uTiempo'), +(new URLSearchParams(location.search).get('t') || 14)); gl.uniform1f(U(pc,'uScroll'), 0); gl.uniform1f(U(pc,'uAspecto'), w / h);
+  gl.uniform2f(U(pc,'uPuntero'), .5, .5); gl.uniform1f(U(pc,'uFuerza'), 0); gl.uniform2f(U(pc,'uCentro'), .5, .62);
+  gl.uniform1f(U(pc,'uIntensidad'), 1.5); gl.uniform1f(U(pc,'uRadio'), 1.05); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.useProgram(pp);
+  Object.entries(AZULES).forEach(([k, v]) => gl.uniform3fv(U(pp, k), hexA(v)));
+  gl.uniform1f(U(pp,'uPuntillismo'), .7); gl.uniform1f(U(pp,'uTamPunto'), 1.6); gl.uniform1f(U(pp,'uArrastre'), 18); gl.uniform1f(U(pp,'uPixel'), dpr);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U(pp,'uCampo'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  window.LISTO = 'webgl';
+})();
+</script>

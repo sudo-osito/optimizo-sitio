@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ciudad del futuro · drones</title>
+<style>html,body{margin:0;background:#0b1622;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="module">
+// Ciudad del futuro al atardecer: torres con ventanas encendidas, tráfico de luces, azoteas con helipuertos
+// y drones de delivery con paquetes cruzando la ciudad. Loop perfecto de DURA segundos (todo es periódico).
+import * as THREE from "../vendor/three.module.js";
+import { RoomEnvironment } from "../vendor/RoomEnvironment.js";
+
+const q = new URLSearchParams(location.search), W = +(q.get("w") || 1920), H = +(q.get("h") || 1080);
+const DURA = 12, TAU = Math.PI * 2;
+let semilla = 7; const rnd = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+
+const esc = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(r);
+esc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+esc.environmentIntensity = 0.35;
+const NIEBLA = new THREE.Color("#2c5560");
+esc.fog = new THREE.Fog(NIEBLA, 120, 520);
+
+// Cielo: degradado azul profundo → menta en el horizonte (paleta Optimizo)
+const cielo = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { a: { value: new THREE.Color("#0a1726") }, b: { value: new THREE.Color("#1f4a57") }, c: { value: new THREE.Color("#a9dccf") }, sol: { value: new THREE.Color("#ffd2a6") } },
+  vertexShader: "varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
+  fragmentShader: `uniform vec3 a,b,c,sol; varying vec3 p;
+    void main(){ float y = p.y; vec3 col = mix(c, b, smoothstep(0.0, 0.18, y)); col = mix(col, a, smoothstep(0.18, 0.6, y));
+      float s = pow(max(dot(normalize(vec3(-0.55, 0.05, -1.0)), p), 0.0), 18.0); col += sol * s * 0.55; gl_FragColor = vec4(col, 1.); }`,
+}));
+esc.add(cielo);
+
+const cam = new THREE.PerspectiveCamera(38, W / H, 1, 2000);
+
+// Luces
+esc.add(new THREE.HemisphereLight("#9fd8cf", "#0c1a22", 0.55));
+const sol = new THREE.DirectionalLight("#ffd9b5", 1.6);
+sol.position.set(-160, 120, -260); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, far: 900 }); sol.shadow.bias = -0.0004;
+esc.add(sol);
+
+// Textura de ventanas (canvas) — fachada oscura con ventanas cálidas, blancas y algunas menta
+function texVentanas(seed) {
+  const cv = document.createElement("canvas"); cv.width = 128; cv.height = 256; const g = cv.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0, 0, 128, 256);
+  let s = seed; const rr = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let y = 4; y < 256; y += 10) for (let x = 4; x < 128; x += 12) {
+    const v = rr(); if (v < 0.42) continue;
+    g.fillStyle = v > 0.94 ? "#7fe0d0" : v > 0.7 ? "#ffe2b8" : "#f5f1e8"; g.globalAlpha = 0.35 + rr() * 0.65; g.fillRect(x, y, 8, 6);
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const texs = [11, 23, 37, 51].map(texVentanas);
+const matTorre = (i, rep) => { const t = texs[i % texs.length].clone(); t.needsUpdate = true; t.repeat.set(1, rep);
+  return new THREE.MeshStandardMaterial({ color: "#c9d6da", roughness: 0.38, metalness: 0.55, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 1.15 }); };
+const matTecho = new THREE.MeshStandardMaterial({ color: "#2a3a42", roughness: 0.8, metalness: 0.2 });
+const matLed = new THREE.MeshBasicMaterial({ color: "#6ff0dc" });
+const matLed2 = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+
+// Suelo y calles
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: "#0f1d24", roughness: 0.95 }));
+suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; esc.add(suelo);
+
+const N = 13, PASO = 26, MANZ = 17, techos = [];
+const ciudad = new THREE.Group(); esc.add(ciudad);
+for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+  const cx = i * PASO, cz = j * PASO, d = Math.hypot(cx, cz);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(MANZ + 2, 0.6, MANZ + 2), new THREE.MeshStandardMaterial({ color: "#1b2a31", roughness: 0.9 }));
+  base.position.set(cx, 0.3, cz); base.receiveShadow = true; ciudad.add(base);
+  const cuantas = rnd() < 0.45 ? 1 : 2;
+  for (let k = 0; k < cuantas; k++) {
+    const w = cuantas === 1 ? 9 + rnd() * 6 : 6 + rnd() * 3, p = cuantas === 1 ? 9 + rnd() * 6 : 6 + rnd() * 3;
+    const centro = Math.max(0, 1 - d / 330);
+    let h = 14 + rnd() * 30 + centro * centro * (60 + rnd() * 90);
+    const ox = cuantas === 1 ? 0 : (k ? 1 : -1) * (MANZ / 2 - w / 2 - 0.5), oz = cuantas === 1 ? 0 : (rnd() - 0.5) * (MANZ - p);
+    let y = 0.6, ww = w, pp = p, tramos = h > 70 && rnd() < 0.7 ? 3 : h > 40 ? 2 : 1;
+    for (let s = 0; s < tramos; s++) {
+      const hh = s === 0 ? h * (tramos === 1 ? 1 : 0.6) : h * (0.4 / (tramos - 1));
+      const cil = s === tramos - 1 && rnd() < 0.18;
+      const geo = cil ? new THREE.CylinderGeometry(Math.min(ww, pp) / 2, Math.min(ww, pp) / 2, hh, 28) : new THREE.BoxGeometry(ww, hh, pp);
+      const m = new THREE.Mesh(geo, [matTorre(Math.floor(rnd() * 4), hh / 18)].map((x) => x)[0]);
+      m.position.set(cx + ox, y + hh / 2, cz + oz); m.castShadow = true; m.receiveShadow = true; ciudad.add(m);
+      if (!cil && rnd() < 0.55) { // líneas LED en las aristas
+        for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+          if (rnd() < 0.5) continue;
+          const l = new THREE.Mesh(new THREE.BoxGeometry(0.25, hh, 0.25), rnd() < 0.8 ? matLed : matLed2);
+          l.position.set(cx + ox + sx * ww / 2, y + hh / 2, cz + oz + sz * pp / 2); ciudad.add(l);
+        }
+      }
+      y += hh; ww *= 0.78; pp *= 0.78;
+    }
+    const tt = new THREE.Mesh(new THREE.BoxGeometry(ww / 0.78, 0.6, pp / 0.78), matTecho); tt.position.set(cx + ox, y + 0.3, cz + oz); ciudad.add(tt);
+    techos.push(new THREE.Vector3(cx + ox, y + 0.6, cz + oz));
+  }
+}
+
+// Helipuertos de drones en algunas azoteas
+const matAnillo = new THREE.MeshBasicMaterial({ color: "#6ff0dc" });
+const pads = [];
+techos.filter((t) => Math.hypot(t.x, t.z) < 230).sort((a, b) => b.y - a.y).slice(0, 26).forEach((t) => {
+  const a = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.18, 8, 48), matAnillo); a.rotation.x = Math.PI / 2; a.position.copy(t).add(new THREE.Vector3(0, 0.25, 0)); esc.add(a);
+  const dsc = new THREE.Mesh(new THREE.CircleGeometry(2.4, 40), new THREE.MeshStandardMaterial({ color: "#16252c", roughness: 0.6 })); dsc.rotation.x = -Math.PI / 2; dsc.position.copy(t).add(new THREE.Vector3(0, 0.2, 0)); esc.add(dsc);
+  pads.push(t.clone().add(new THREE.Vector3(0, 0.3, 0)));
+});
+
+// Resplandor (sprite aditivo)
+const cvg = document.createElement("canvas"); cvg.width = cvg.height = 64; { const g = cvg.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+const texBrillo = new THREE.CanvasTexture(cvg);
+const brillo = (col, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texBrillo, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.scale.set(s, s, 1); return sp; };
+pads.forEach((p) => { const b = brillo("#6ff0dc", 9); b.position.copy(p).add(new THREE.Vector3(0, 0.5, 0)); b.material.opacity = 0.5; esc.add(b); });
+
+// Tráfico: luces que corren por las calles (blancas en un sentido, rojas en el otro). Periódico en DURA.
+const autos = [];
+const geoAuto = new THREE.BoxGeometry(1.0, 0.5, 2.2);
+const matBlanco = new THREE.MeshBasicMaterial({ color: "#fff4e0" }), matRojo = new THREE.MeshBasicMaterial({ color: "#ff5a4a" });
+const LARGO = (2 * N + 1) * PASO;
+for (let c = -N; c < N; c++) for (const eje of ["x", "z"]) for (const sent of [1, -1]) {
+  const n = 3 + Math.floor(rnd() * 3);
+  for (let k = 0; k < n; k++) {
+    const m = new THREE.Mesh(geoAuto, sent > 0 ? matBlanco : matRojo);
+    const vel = (sent * Math.round(1 + rnd() * 2) * LARGO) / DURA; // vueltas enteras por loop
+    autos.push({ m, eje, linea: c * PASO + PASO / 2 + sent * 2.2, f: rnd() * LARGO, vel }); esc.add(m);
+  }
+}
+
+// Drones de delivery
+const matCuerpo = new THREE.MeshPhysicalMaterial({ color: "#f4f7f8", roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.15 });
+const matOscuro = new THREE.MeshStandardMaterial({ color: "#1c262c", roughness: 0.4, metalness: 0.6 });
+const matCaja = new THREE.MeshStandardMaterial({ color: "#c99a62", roughness: 0.85 });
+const matHelice = new THREE.MeshBasicMaterial({ color: "#d9f3ee", transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+function dron(esc_) {
+  const g = new THREE.Group();
+  const cuerpo = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 1.1, 6, 16), matCuerpo); cuerpo.rotation.z = Math.PI / 2; cuerpo.castShadow = true; g.add(cuerpo);
+  const ojo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 8), new THREE.MeshBasicMaterial({ color: "#6ff0dc" })); ojo.position.set(0.95, 0, 0); g.add(ojo);
+  const helices = [];
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const brazo = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 0.16), matOscuro); brazo.position.set(sx * 0.55, 0.1, sz * 0.55); brazo.rotation.y = Math.atan2(sz, sx) * -1; g.add(brazo);
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.3, 14), matOscuro); motor.position.set(sx * 1.15, 0.18, sz * 1.15); g.add(motor);
+    const h = new THREE.Mesh(new THREE.CircleGeometry(0.85, 28), matHelice); h.rotation.x = -Math.PI / 2; h.position.set(sx * 1.15, 0.36, sz * 1.15); g.add(h); helices.push(h);
+    const aspa = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.03, 0.12), matOscuro); aspa.position.set(sx * 1.15, 0.36, sz * 1.15); g.add(aspa); helices.push(aspa);
+    const led = brillo(sx > 0 ? "#6ff0dc" : "#ff5a4a", 1.6); led.position.set(sx * 1.15, 0.05, sz * 1.15); g.add(led);
+  }
+  const caja = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), matCaja); caja.position.y = -0.95; caja.castShadow = true; g.add(caja);
+  const cinta = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.12, 0.92), new THREE.MeshStandardMaterial({ color: "#3fa99d", roughness: 0.5 })); cinta.position.y = -0.75; g.add(cinta);
+  const halo = brillo("#6ff0dc", 6); halo.material.opacity = 0.35; g.add(halo);
+  g.scale.setScalar(esc_); esc.add(g);
+  return { g, helices };
+}
+// Rutas cerradas entre azoteas (Catmull-Rom). Cada dron da 1 o 2 vueltas por loop.
+const drones = [];
+const ruta = (pts) => new THREE.CatmullRomCurve3(pts, true, "centripetal");
+for (let k = 0; k < 16; k++) {
+  const a = pads[Math.floor(rnd() * pads.length)], b = pads[Math.floor(rnd() * pads.length)];
+  const alt = 70 + rnd() * 60, ang = rnd() * TAU, rad = 60 + rnd() * 120;
+  const p1 = new THREE.Vector3(a.x, a.y + 14, a.z), p3 = new THREE.Vector3(b.x, b.y + 14, b.z);
+  const p2 = new THREE.Vector3(Math.cos(ang) * rad, alt, Math.sin(ang) * rad), p4 = new THREE.Vector3(Math.cos(ang + 2.4) * rad * 0.8, alt + 18, Math.sin(ang + 2.4) * rad * 0.8);
+  drones.push({ ...dron(2.1), c: ruta([p1, p2, p3, p4]), f: rnd(), v: rnd() < 0.5 ? 1 : 2, est: [] });
+}
+// Dron protagonista: cruza cerca de la cámara con su paquete
+const heroe = { ...dron(2.6), c: ruta([new THREE.Vector3(-150, 58, 60), new THREE.Vector3(-40, 64, 108), new THREE.Vector3(70, 70, 70), new THREE.Vector3(120, 66, -40), new THREE.Vector3(0, 60, -90), new THREE.Vector3(-120, 56, -30)]), f: 0.02, v: 1 };
+drones.push(heroe);
+
+// Estelas: líneas que se desvanecen detrás de cada dron
+const NE = 40;
+drones.forEach((d) => {
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NE * 3), 3));
+  const col = new Float32Array(NE * 3); for (let i = 0; i < NE; i++) { const a = 1 - i / NE; col[i * 3] = 0.43 * a; col[i * 3 + 1] = 0.94 * a; col[i * 3 + 2] = 0.86 * a; }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  d.estela = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  esc.add(d.estela);
+});
+
+const tmp = new THREE.Vector3(), tg = new THREE.Vector3();
+window.DURA = DURA;
+window.render = (t) => {
+  const u = t / DURA; // 0..1, todo es periódico en u
+  // Cámara: se desliza suave sobre la ciudad y vuelve a su punto (loop sin costura)
+  const a = -0.55 + 0.22 * Math.sin(TAU * u), rad = 250 + 18 * Math.cos(TAU * u);
+  cam.position.set(Math.cos(a) * rad, 92 + 8 * Math.sin(TAU * u + 0.6), Math.sin(a) * rad);
+  cam.lookAt(10 * Math.sin(TAU * u), 48, 0);
+  // Tráfico
+  for (const x of autos) {
+    const s = ((x.f + x.vel * t) % LARGO + LARGO) % LARGO - LARGO / 2;
+    if (x.eje === "x") { x.m.position.set(s, 0.9, x.linea); x.m.rotation.y = Math.PI / 2; } else { x.m.position.set(x.linea, 0.9, s); x.m.rotation.y = 0; }
+  }
+  // Drones
+  for (const d of drones) {
+    const p = (d.f + d.v * u) % 1;
+    d.c.getPointAt(p, tmp); d.g.position.copy(tmp);
+    d.c.getTangentAt(p, tg); const ang = Math.atan2(-tg.z, tg.x);
+    d.g.rotation.set(0, ang, 0); d.g.rotateZ(-0.12); // se inclina hacia adelante
+    const giro = t * 60; d.helices.forEach((h, i) => { if (h.geometry.type === "BoxGeometry") h.rotation.y = giro + i; });
+    const pos = d.estela.geometry.attributes.position;
+    for (let i = 0; i < NE; i++) { d.c.getPointAt(((p - i * 0.0022 * d.v) % 1 + 1) % 1, tmp); pos.setXYZ(i, tmp.x, tmp.y - 0.4, tmp.z); }
+    pos.needsUpdate = true;
+  }
+  r.render(esc, cam);
+};
+window.render(0);
+window.LISTO = true;
+</script>
+</body></html>
